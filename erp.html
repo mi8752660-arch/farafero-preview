@@ -4127,23 +4127,52 @@ function capGet(root) {
     if (DEAD) return;
     DEAD = 1;
     try {
-      document.body.innerHTML =
-        '<div style="position:fixed;inset:0;z-index:2147483647;background:#111;color:#fff;padding:26px;font:16px/1.7 system-ui,sans-serif;direction:rtl;text-align:right;display:flex;flex-direction:column;justify-content:center;gap:14px">' +
-        '<b style="color:#e8c36a;font-size:20px">' +
+      var nm = (typeof BRAND === "function" ? BRAND() : "FARAFERO STORE") || "FARAFERO STORE";
+      var ini = String(nm).trim().charAt(0).toUpperCase() || "F";
+      var wrap = document.createElement("div");
+      wrap.setAttribute(
+        "style",
+        "position:fixed;inset:0;z-index:2147483647;background:#0b0b0b;display:flex;align-items:center;justify-content:center;padding:22px;direction:rtl;font-family:Cairo,system-ui,sans-serif",
+      );
+      wrap.innerHTML =
+        '<div style="width:100%;max-width:430px;background:#141414;border:1px solid #2b2b2b;border-radius:20px;padding:26px 22px 22px;text-align:center;box-shadow:0 22px 60px rgba(0,0,0,.65)">' +
+        '<div style="width:62px;height:62px;border-radius:50%;background:#c9a24a;color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:27px;margin:0 auto 12px">' +
+        esc(ini) +
+        "</div>" +
+        '<div style="font-weight:800;font-size:17px;color:#c9a24a;letter-spacing:.6px">' +
+        esc(String(nm).toUpperCase()) +
+        "</div>" +
+        '<div style="width:52px;height:2px;background:#2b2b2b;margin:16px auto 18px"></div>' +
+        '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#c9a24a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 12px;display:block"><rect x="4" y="10.5" width="16" height="10.5" rx="2.4"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9"/><circle cx="12" cy="15.7" r="1.4" fill="#c9a24a" stroke="none"/></svg>' +
+        '<div style="font-weight:800;font-size:19px;color:#fff;margin-bottom:8px">' +
         T("Your access has been closed", "\u062d\u0633\u0627\u0628\u0643 \u0627\u062a\u0642\u0641\u0644") +
-        "</b><p>" +
+        "</div>" +
+        '<div style="color:#a9a9a9;font-size:14px;line-height:1.7;margin-bottom:20px">' +
         T(
           "This account was removed by the owner. Talk to the owner if you think this is a mistake.",
           "\u0627\u0644\u062d\u0633\u0627\u0628 \u062f\u0647 \u0627\u062a\u0634\u0627\u0644 \u0645\u0646 \u0639\u0646\u062f \u0635\u0627\u062d\u0628 \u0627\u0644\u062d\u0633\u0627\u0628. \u0643\u0644\u0651\u0645\u0647 \u0644\u0648 \u0641\u064a\u0647 \u063a\u0644\u0637.",
         ) +
-        "</p></div>";
+        "</div>" +
+        '<button id="__erpback" style="width:100%;border:0;border-radius:12px;background:#c9a24a;color:#111;font-weight:800;font-size:16px;padding:14px 16px;font-family:inherit;cursor:pointer">' +
+        T("Back to the login screen", "\u0631\u062c\u0648\u0639 \u0644\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644") +
+        "</button></div>";
+      document.body.innerHTML = "";
+      document.body.appendChild(wrap);
+      var b = wrap.querySelector("#__erpback");
+      if (b)
+        b.onclick = function () {
+          try {
+            localStorage.removeItem(SK);
+          } catch (e) {}
+          location.reload();
+        };
     } catch (e) {}
     setTimeout(function () {
       try {
         localStorage.removeItem(SK);
       } catch (e) {}
       location.reload();
-    }, 2500);
+    }, 12000);
   }
   async function alive() {
     if (DEAD) return;
