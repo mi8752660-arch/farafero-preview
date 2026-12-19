@@ -4122,7 +4122,7 @@ function capGet(root) {
 (function () {
   if (window.__aliveIn) return;
   window.__aliveIn = 1;
-  var DEAD = 0;
+  var DEAD = 0, HADROLE = 0;
   function die() {
     if (DEAD) return;
     DEAD = 1;
@@ -4174,6 +4174,15 @@ function capGet(root) {
       location.reload();
     }, 12000);
   }
+  function notApproved() {
+    if (DEAD) return;
+    DEAD = 1;
+    try {
+      sessionStorage.setItem("erpnotapproved", "1");
+      localStorage.removeItem(SK);
+    } catch (e) {}
+    location.reload();
+  }
   async function alive() {
     if (DEAD) return;
     if (typeof S === "undefined" || S.demo) return;
@@ -4191,7 +4200,10 @@ function capGet(root) {
       return;
     }
     var v = String(r == null ? "" : r).trim().toLowerCase();
-    if (!v || v === "none" || v === "null") die();
+    if (!v || v === "none" || v === "null") {
+      if (S.rawRole || HADROLE) die();
+      else notApproved();
+    } else HADROLE = 1;
   }
   setTimeout(alive, 6000);
   setTimeout(alive, 25000);
@@ -4199,6 +4211,125 @@ function capGet(root) {
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) alive();
   });
+})();
+
+/* ---------- login screen in the store's own shape ---------- */
+(function () {
+  if (window.__lgIn) return;
+  window.__lgIn = 1;
+
+  var st = document.createElement("style");
+  st.textContent =
+    "#root .login{max-width:430px;margin:5vh auto 24px;background:#141414;border:1px solid #2b2b2b;border-radius:20px;padding:26px 22px 22px;box-shadow:0 22px 60px rgba(0,0,0,.55)}" +
+    "#root .login .lgmark{width:62px;height:62px;border-radius:50%;background:#c9a24a;color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:27px;margin:0 auto 12px}" +
+    "#root .login h2{text-align:center;font-size:20px;margin:0 0 6px;letter-spacing:.3px}" +
+    "#root .login p.lgsub{text-align:center;color:#a9a9a9;font-size:13.5px;line-height:1.6;margin:0 0 18px}" +
+    "#root .login .lgdiv{width:52px;height:2px;background:#2b2b2b;margin:0 auto 18px}" +
+    "#root .login .lgnote{background:rgba(200,70,70,.13);border:1px solid #8d3b3b;color:#ff9a9a;border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:700;margin:0 0 14px;line-height:1.6}" +
+    "#root .login #go{width:100%;padding:14px 16px;font-size:16px;font-weight:800;border-radius:12px;justify-content:center}" +
+    "#root .login label{display:block;margin-top:12px}" +
+    "#root .login .lgfoot{text-align:center;margin-top:16px;font-size:13px;color:#8b8b8b}";
+  document.head.appendChild(st);
+
+  function styleLogin() {
+    var root = document.getElementById("root");
+    var box = root && root.querySelector(".login");
+    if (!box) return;
+    var nm = (typeof BRAND === "function" ? BRAND() : "") || "FARAFERO STORE";
+    var h = box.querySelector("h2");
+    if (h) h.textContent = String(nm).trim() + " ERP";
+    var sub = box.querySelector("p.mut");
+    if (sub) {
+      sub.className = "lgsub";
+      sub.textContent = T(
+        "Sign in with an account approved by the store owner.",
+        "\u0627\u062f\u062e\u0644 \u0628\u062d\u0633\u0627\u0628 \u0645\u0639\u062a\u0645\u062f \u0645\u0646 \u0635\u0627\u062d\u0628 \u0627\u0644\u0645\u062a\u062c\u0631.",
+      );
+    }
+    if (!box.querySelector(".lgmark")) {
+      var mk = document.createElement("div");
+      mk.className = "lgmark";
+      mk.textContent = String(nm).trim().charAt(0).toUpperCase() || "F";
+      box.insertBefore(mk, box.firstChild);
+      var dv = document.createElement("div");
+      dv.className = "lgdiv";
+      if (sub && sub.parentNode === box) box.insertBefore(dv, sub.nextSibling);
+      else box.appendChild(dv);
+    }
+    if (!box.querySelector(".lgnote")) {
+      var flag = "";
+      try {
+        flag = sessionStorage.getItem("erpnotapproved") || "";
+      } catch (e) {}
+      if (flag) {
+        try {
+          sessionStorage.removeItem("erpnotapproved");
+        } catch (e) {}
+        var n = document.createElement("div");
+        n.className = "lgnote";
+        n.textContent = T(
+          "This account is not approved yet. Ask the store owner to approve it, then sign in again.",
+          "\u0627\u0644\u062d\u0633\u0627\u0628 \u062f\u0647 \u0645\u0634 \u0645\u0639\u062a\u0645\u062f \u0644\u0633\u0647. \u062e\u0644\u0651\u064a \u0635\u0627\u062d\u0628 \u0627\u0644\u0645\u062a\u062c\u0631 \u064a\u0639\u062a\u0645\u062f\u0647 \u0648\u0628\u0639\u062f\u064a\u0646 \u0627\u062f\u062e\u0644 \u062a\u0627\u0646\u064a.",
+        );
+        var btn = box.querySelector("#go");
+        if (btn && btn.parentNode === box) box.insertBefore(n, btn);
+        else box.appendChild(n);
+      }
+    }
+  }
+
+  function gateAfterSignIn() {
+    var box = document.querySelector("#root .login");
+    var go = box && box.querySelector("#go");
+    if (!go || go.getAttribute("data-gated") === "1") return;
+    go.setAttribute("data-gated", "1");
+    var orig = go.onclick;
+    go.onclick = function () {
+      if (orig) orig.apply(this, arguments);
+      var tries = 0;
+      var t = setInterval(async function () {
+        tries++;
+        var s = null;
+        try {
+          s = JSON.parse(localStorage.getItem(SK) || "null");
+        } catch (e) {}
+        if (s && s.access_token) {
+          clearInterval(t);
+          var role = "";
+          try {
+            role = String((await RPC("admin_role", {})) || "").trim().toLowerCase();
+          } catch (e) {
+            return;
+          }
+          if (!role || role === "none") {
+            try {
+              sessionStorage.setItem("erpnotapproved", "1");
+              localStorage.removeItem(SK);
+            } catch (e) {}
+            location.reload();
+          }
+        } else if (tries > 50) clearInterval(t);
+      }, 300);
+    };
+  }
+
+  var _lv = loginView;
+  loginView = function () {
+    var r = _lv.apply(this, arguments);
+    setTimeout(function () {
+      styleLogin();
+      gateAfterSignIn();
+    }, 20);
+    setTimeout(function () {
+      styleLogin();
+      gateAfterSignIn();
+    }, 400);
+    return r;
+  };
+  document.addEventListener("DOMContentLoaded", function () {
+    setTimeout(styleLogin, 60);
+  });
+  setTimeout(styleLogin, 1200);
 })();
 
 
