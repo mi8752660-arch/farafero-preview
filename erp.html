@@ -324,7 +324,7 @@ async function load(light){
   if(x){const [costs,st,role,po,cu,pc0,oc]=x;
    S._costErr=costs==='__err';S._cm=Array.isArray(costs)?Object.fromEntries(costs.map(c=>[c.id||c.product_id,c.cost])):(costs&&costs!=='__err'?costs:{});S._oc=oc&&typeof oc==='object'?oc:{};
    if(st){S.pre=(st[0]&&st[0].data.codePrefix)||'F';S.store=(st[0]&&st[0].data)||{};S._bl=1;try{const n=String(S.store.storeName||'').trim();if(n)localStorage.setItem('erpbrand',n);else localStorage.removeItem('erpbrand')}catch(e){}setDir();try{window.espSync&&window.espSync()}catch(e){}}else{S.pre='F';S.store=S.store||{}}
-   if(role){S.roleUnverified=false;S.isOwner=role==='owner';S.role=(role==='owner'||role==='admin')?'owner':'staff'}else if(!S.role||S.roleUnverified){S.roleUnverified=true;S.role='staff'}
+   if(role){S.roleUnverified=false;S.isOwner=role==='owner';S.rawRole=String(role||'').toLowerCase();S.role=(role==='owner'||role==='admin')?'owner':'staff'}else if(!S.role||S.roleUnverified){S.roleUnverified=true;S.role='staff'}
    S.PO=po;S.CU=cu;
    if(S.role==='staff')S.PC=[];else S.PC=pc0==='__none'?null:pc0==='__err'?(S.PC||[]):pc0}
   const cm=S._cm||{};
@@ -874,7 +874,7 @@ const inv$=n=>String(Math.round(Number(n||0)));
 function invHtml(r,l){const d=r.data,TL=(a,b)=>l==='ar'?b:a,st=S.store||{},nm=BRAND(),dir=l==='ar'?'rtl':'ltr',lines=d.lines||[],sb=lines.reduce((a,x)=>a+x.qty*x.price,0),G='#c9a24a',cur=TL('EGP','\u062c.\u0645'),ini=esc(String(nm).trim().charAt(0).toUpperCase()||'F');
  const po=!!d.isPO,stT={received:TL('Received','\u062a\u0645 \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645'),cancelled:TL('Cancelled','\u0645\u0644\u063a\u064a')}[d.status]||TL('Pending receipt','\u0645\u0633\u062a\u0646\u064a \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645'),pays=d.pays||[],pnote=p=>p.old?TL('Earlier payments','\u062f\u0641\u0639\u0627\u062a \u0633\u0627\u0628\u0642\u0629'):(p.note||'');
  const row=(a,b)=>`<div style="display:flex;justify-content:space-between;padding:4px 0;color:#333"><span>${a}</span><span>${b}</span></div>`,lab=t=>`<div style="font-size:11px;font-weight:700;color:#a8842f;letter-spacing:.6px;margin-bottom:3px">${t}</div>`;
- return `<div class="paper" dir="${dir}" style="font-family:Cairo,system-ui,sans-serif;background:#fff;color:#111;border-radius:10px;overflow:hidden;padding:0"><div style="background:#111;padding:18px 18px 16px;border-bottom:4px solid ${G};display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="display:flex;align-items:center;gap:11px"><div style="width:46px;height:46px;flex:none;border-radius:50%;background:${G};color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:23px">${ini}</div><div><div style="font-size:20px;font-weight:800;color:${G};line-height:1.2">${esc(nm)}</div><div style="color:#bbb;font-size:12px" dir="ltr">${esc(st.phone||'')}</div></div></div><div style="text-align:end"><div style="font-weight:800;font-size:19px;color:${G};letter-spacing:1px">${po?TL('PURCHASE ORDER','\u0623\u0645\u0631 \u0634\u0631\u0627\u0621'):d.status==='pending'?TL('DRAFT','Draft'):TL('INVOICE','\u0641\u0627\u062a\u0648\u0631\u0629')}</div><div style="font-size:13px;color:#fff;font-weight:700">${esc(d.no)}</div><div style="color:#aaa;font-size:12px">${esc(d.date)}</div></div></div>
+ return `<div class="paper" dir="${dir}" style="font-family:Cairo,system-ui,sans-serif;background:#fff;color:#111;border-radius:10px;overflow:hidden;padding:0"><div style="background:#111;padding:18px 18px 16px;border-bottom:4px solid ${G};display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="display:flex;align-items:center;gap:11px"><div style="width:46px;height:46px;flex:none;border-radius:50%;background:${G};color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:23px">${ini}</div><div><div style="font-size:20px;font-weight:800;color:${G};line-height:1.2">${esc(nm)}</div></div></div><div style="text-align:end"><div style="font-weight:800;font-size:19px;color:${G};letter-spacing:1px">${po?TL('PURCHASE ORDER','\u0623\u0645\u0631 \u0634\u0631\u0627\u0621'):d.status==='pending'?TL('DRAFT','Draft'):TL('INVOICE','\u0641\u0627\u062a\u0648\u0631\u0629')}</div><div style="font-size:13px;color:#fff;font-weight:700">${esc(d.no)}</div><div style="color:#aaa;font-size:12px">${esc(d.date)}</div></div></div>
  <div style="padding:16px 18px 6px;display:flex;justify-content:space-between;gap:12px;font-size:13px"><div style="min-width:0">${lab(po?TL('SUPPLIER','\u0627\u0644\u0645\u0648\u0631\u062f'):TL('BILLED TO','\u0627\u0644\u0639\u0645\u064a\u0644'))}<div style="font-weight:700;font-size:15px">${esc(d.customerName)}</div>${d.phone?`<div style="color:#444" dir="ltr">${esc(d.phone)}</div>`:''}${d.addr?`<div style="color:#444;margin-top:2px">${esc(d.addr)}</div>`:''}</div><div style="text-align:end;flex:none">${lab(po?TL('STATUS','\u0627\u0644\u062d\u0627\u0644\u0629'):TL('PAYMENT','\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u062f\u0641\u0639'))}<div style="font-weight:700">${po?stT:payn(d.payment,l)}</div></div></div>
  <div style="padding:8px 18px 0"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="background:#111"><th style="padding:9px 8px;text-align:start;color:${G};font-weight:700">${TL('Item','\u0627\u0644\u0635\u0646\u0641')}</th><th style="padding:9px 8px;text-align:center;color:${G};font-weight:700">${TL('Qty','\u0627\u0644\u0643\u0645\u064a\u0629')}</th><th style="padding:9px 8px;text-align:end;color:${G};font-weight:700">${TL('Price','\u0627\u0644\u0633\u0639\u0631')}</th><th style="padding:9px 8px;text-align:end;color:${G};font-weight:700">${TL('Total','\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a')}</th></tr>${lines.map((x,i)=>`<tr style="background:${i%2?'#faf7f0':'#fff'}"><td style="padding:9px 8px;border-bottom:1px solid #eee;color:#111">${(x.code||pcode(x.productId||x.id,x.name))?`<small style="color:#888;font-weight:600">${esc(x.code||pcode(x.productId||x.id,x.name))}</small> `:''}${esc(x.name)}</td><td style="padding:9px 8px;border-bottom:1px solid #eee;text-align:center">${x.qty}</td><td style="padding:9px 8px;border-bottom:1px solid #eee;text-align:end">${inv$(x.price)}</td><td style="padding:9px 8px;border-bottom:1px solid #eee;text-align:end;font-weight:700">${inv$(x.qty*x.price)}</td></tr>`).join('')}</table></div>
  <div style="padding:12px 18px 0;font-size:13px"><div style="margin-inline-start:auto;width:64%">${po?row(TL('Total','\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a'),inv$(d.total)+' '+cur)+row(TL('Paid','\u0627\u0644\u0645\u062f\u0641\u0648\u0639'),inv$(d.paid)+' '+cur):row(TL('Subtotal','\u0627\u0644\u0645\u062c\u0645\u0648\u0639'),inv$(sb)+' '+cur)}${N(d.shipping)>0?row(TL('Shipping','\u0627\u0644\u0634\u062d\u0646'),inv$(d.shipping)+' '+cur):''}${N(d.wrap)>0?row(TL('Gift wrap','\u062a\u063a\u0644\u064a\u0641 \u0647\u062f\u064a\u0629'),inv$(d.wrap)+' '+cur):''}${N(d.discount)>0?row(TL('Discount','\u0627\u0644\u062e\u0635\u0645'),'- '+inv$(d.discount)+' '+cur):''}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:11px 14px;background:#111;border-radius:10px;color:${G};font-weight:800;font-size:16px"><span>${po?TL('Remaining','\u0627\u0644\u0628\u0627\u0642\u064a'):TL('Total','\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a')}</span><span>${inv$(po?d.due:d.total)} ${cur}</span></div></div></div>
@@ -887,7 +887,7 @@ function invCanvas(r,l){const d=r.data,rtl=l==='ar',TL=(a,b)=>rtl?b:a,st=S.store
  const rr=(a,b,w,h,rad,col)=>{x.fillStyle=col;x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,rad);else x.rect(a,b,w,h);x.fill()};
  x.fillStyle='#111';x.fillRect(0,0,W,146);x.fillStyle=G;x.fillRect(0,146,W,4);
  const cx=rtl?W-40-27:40+27;x.fillStyle=G;x.beginPath();x.arc(cx,72,27,0,Math.PI*2);x.fill();x.fillStyle='#111';x.font=F(800,28);x.textAlign='center';x.fillText(String(nm).trim().charAt(0).toUpperCase()||'F',cx,83);
- tx(fit(nm,300,F(800,28)),108,70,'start',G,F(800,28));tx(st.phone||'',108,98,'start','#bbb',F(400,15));
+ tx(fit(nm,300,F(800,28)),108,70,'start',G,F(800,28));
  tx(po?TL('PURCHASE ORDER','\u0623\u0645\u0631 \u0634\u0631\u0627\u0621'):d.status==='pending'?TL('DRAFT','Draft'):TL('INVOICE','\u0641\u0627\u062a\u0648\u0631\u0629'),W-40,62,'end',G,F(800,28));tx(d.no,W-40,94,'end','#fff',F(800,21));tx(d.date,W-40,118,'end','#aaa',F(400,14));
  let y=186;tx(po?TL('SUPPLIER','\u0627\u0644\u0645\u0648\u0631\u062f'):TL('BILLED TO','\u0627\u0644\u0639\u0645\u064a\u0644'),40,y,'start','#a8842f',F(700,12));tx(po?TL('STATUS','\u0627\u0644\u062d\u0627\u0644\u0629'):TL('PAYMENT','\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u062f\u0641\u0639'),W-40,y,'end','#a8842f',F(700,12));
  tx(fit(d.customerName,420,F(700,18)),40,y+26,'start','#111',F(700,18));tx(po?stT:payn(d.payment,l),W-40,y+26,'end','#111',F(700,16));tx(d.phone||'',40,y+50,'start','#444',F(400,15));if(d.addr)tx(fit(d.addr,W-80,F(400,14)),40,y+74,'start','#444',F(400,14));
@@ -1486,12 +1486,12 @@ function gsearch(v){const box=$('#gsr');if(!box)return;v=v.trim().toLowerCase();
  $$('[data-so]',box).forEach(e=>e.onclick=()=>{box.classList.remove('on');ordModal(e.dataset.so)});$$('[data-sp]',box).forEach(e=>e.onclick=()=>{box.classList.remove('on');prodModal(e.dataset.sp)});$$('[data-sc]',box).forEach(e=>e.onclick=()=>{box.classList.remove('on');route='cust';filt={q:e.dataset.sc};location.hash='#/cust'+(S.demo?'?demo':'');render()})}
 function render(){const root=$('#root');if(!S.ready)return;
  const cur=visApps().find(a=>a[0]===route)||visApps()[0],nw=S.O.filter(o=>o.status==='\u062c\u062f\u064a\u062f').length,lo=S.P.filter(p=>p.stock<=S.low).length,badge={sales:nw,inv:lo};
- const NGRP=[[['today','pos','sales','ret'],'البيع','Selling'],[['inv','buy'],'المخزون','Stock'],[['tre','acc','close','rep'],'الحسابات','Accounts'],[['prod','cust','sup','hr','promo','vars','revs','team','aud','set'],'الإدارة','Admin']];
+ const NGRP=[[['pos','sales','ret','today'],'البيع','Selling'],[['inv','buy'],'المخزون','Stock'],[['tre','acc','close','rep'],'الحسابات','Accounts'],[['prod','sup','set','cust','hr','promo','vars','revs','team','aud'],'الإدارة','Admin']];
  const NSIDE=['cnt','invo','alr','ledg'];const vA=visApps().filter(a=>NSIDE.indexOf(a[0])<0);
  const SIMPLE=localStorage.getItem('erpsimple')!=='0';const SKEYS=['today','sales','inv','prod','sup','rep','dash','set'];const vB=SIMPLE?vA.filter(a=>SKEYS.indexOf(a[0])>=0):vA;
  const nva=a=>`<a class="ni ${route===a[0]?'on':''}" data-go="${a[0]}">${ic(a[3],19)}<span>${T(a[1],a[2])}</span>${badge[a[0]]?`<span class="b">${badge[a[0]]}</span>`:''}</a>`;
  const navSeen={};const navHome=vB.filter(a=>a[0]==='dash').map(nva).join('');
- const nav=navHome+NGRP.map(g=>{const items=vB.filter(a=>g[0].indexOf(a[0])>=0);if(!items.length)return '';items.forEach(a=>navSeen[a[0]]=1);return `<div class="ngh">${T(g[2],g[1])}</div>`+items.map(nva).join('')}).join('')+(()=>{const rest=vB.filter(a=>!navSeen[a[0]]&&a[0]!=='dash');return (rest.length?`<div class="ngh">${T('More','المزيد')}</div>`+rest.map(nva).join(''):'')+`<a class="ni" data-simple="1" style="margin-top:10px;opacity:.72">${ic('gear',18)}<span>${SIMPLE?T('Advanced','متقدم'):T('Simple mode','وضع بسيط')}</span></a>`})();
+ const nav=navHome+NGRP.map(g=>{const items=g[0].map(k=>vB.find(a=>a[0]===k)).filter(Boolean);if(!items.length)return '';items.forEach(a=>navSeen[a[0]]=1);return `<div class="ngh">${T(g[2],g[1])}</div>`+items.map(nva).join('')}).join('')+(()=>{const rest=vB.filter(a=>!navSeen[a[0]]&&a[0]!=='dash');return (rest.length?`<div class="ngh">${T('More','المزيد')}</div>`+rest.map(nva).join(''):'')+`<a class="ni" data-simple="1" style="margin-top:10px;opacity:.72">${ic('gear',18)}<span>${SIMPLE?T('Advanced','متقدم'):T('Simple mode','وضع بسيط')}</span></a>`})();
  const bn=(S.role==='staff'?visApps().slice(0,4).map(a=>a[0]):['dash','pos','sales','inv']).map(k=>{const a=APPS.find(x=>x[0]===k);return `<a data-go="${k}" class="${route===k?'on':''}">${ic(a[3],21)}<span>${T(a[1],a[2])}</span></a>`}).join('')+`<a id="mo">${ic('more',21)}<span>${T('More','\u0627\u0644\u0645\u0632\u064a\u062f')}</span></a>`;
  const th=document.documentElement.dataset.theme==='light';
  root.innerHTML=`<div class="shell"><aside class="side" id="side"><div class="brand" data-go="dash"><i>${esc(BRAND().charAt(0).toUpperCase())}</i>${esc(BRAND())}</div><nav>${nav}</nav><div class="sf">${S.role==='staff'?'':`<a class="ni" id="xla">${ic('xl',19)}<span>Excel</span></a>`}<a class="ni" href="/">${ic('store',19)}<span>${T('View store','\u0639\u0631\u0636 \u0627\u0644\u0645\u062a\u062c\u0631')}</span></a>${S.demo?'':`<a class="ni" id="lo">${ic('out',19)}<span>${T('Log out','\u062e\u0631\u0648\u062c')}</span></a>`}</div></aside><div class="scrim" id="scrim"></div>
@@ -3836,6 +3836,118 @@ try {
     APPS.push(["sup", "Suppliers", "\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646", "cust", "#b69cff"]);
   if (typeof supView === "function") VIEWS.sup = supView;
 } catch (e) {}
+
+/* ---------- CEO / full admin only: prices, quantities, deleting ---------- */
+function FULLOK() {
+  var r = String((S && S.rawRole) || "").toLowerCase();
+  return !!(S.demo || r === "owner" || r === "admin");
+}
+function lockMsg() {
+  return T(
+    "Prices, quantities and deleting are for the CEO and the full admin only.",
+    "\u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0648\u0627\u0644\u0643\u0645\u064a\u0627\u062a \u0648\u0627\u0644\u062d\u0630\u0641 \u0644\u0644\u0640 CEO \u0648\u0627\u0644\u0623\u062f\u0645\u0646 \u0627\u0644\u0643\u0627\u0645\u0644 \u0628\u0633.",
+  );
+}
+function lockBanner(host) {
+  if (!host || host.querySelector(".lockbn")) return;
+  var d = document.createElement("div");
+  d.className = "lockbn";
+  d.style.cssText =
+    "background:rgba(240,184,74,.14);border:1px solid #f0b84a;color:#f0b84a;border-radius:10px;padding:9px 11px;margin:6px 0 10px;font-size:13px;font-weight:700;line-height:1.5;text-align:start";
+  d.textContent = "\uD83D\uDD12 " + lockMsg();
+  var panel = host.querySelector(".modal > div") || host.firstElementChild || host;
+  var h = panel.querySelector ? panel.querySelector(".mh") : null;
+  if (h) panel.insertBefore(d, h.nextSibling);
+  else panel.insertBefore(d, panel.firstChild);
+}
+function lockScan() {
+  if (FULLOK()) return;
+  var list = document.querySelectorAll(".modal #dl,.modal .btn.red,#root .btn.red,#root [data-del]");
+  Array.prototype.forEach.call(list, function (b) {
+    if (b.getAttribute("data-lockdel") === "1") return;
+    var tx = (b.textContent || "").trim();
+    if (!/\u062d\u0630\u0641|\u0645\u0633\u062d|Delete|Remove/i.test(tx)) return;
+    b.setAttribute("data-lockdel", "1");
+    b.style.opacity = ".5";
+    b.textContent = "\uD83D\uDD12 " + tx;
+  });
+}
+function lockProdModal() {
+  var m = document.querySelector(".modal");
+  if (!m) return;
+  ["pr", "po", "cs", "st"].forEach(function (k) {
+    var el = document.getElementById(k);
+    if (!el) return;
+    el.readOnly = true;
+    el.setAttribute("aria-readonly", "true");
+    el.style.opacity = ".5";
+    el.style.background = "rgba(255,255,255,.05)";
+    el.style.cursor = "not-allowed";
+  });
+  lockScan();
+  lockBanner(m);
+}
+(function () {
+  if (window.__lockIn) return;
+  window.__lockIn = 1;
+
+  var _del = Q.del;
+  Q.del = function () {
+    if (!FULLOK()) {
+      toast(lockMsg(), 1);
+      return Promise.reject(new Error("locked"));
+    }
+    return _del.apply(Q, arguments);
+  };
+
+  var _pm = prodModal;
+  prodModal = function (id) {
+    if (!FULLOK() && !id) {
+      toast(lockMsg(), 1);
+      return;
+    }
+    var r = _pm.apply(this, arguments);
+    if (!FULLOK()) setTimeout(lockProdModal, 30);
+    return r;
+  };
+
+  var _adj = adjModal;
+  adjModal = function () {
+    if (!FULLOK()) {
+      toast(lockMsg(), 1);
+      return;
+    }
+    return _adj.apply(this, arguments);
+  };
+
+  var _cnt = cntModal;
+  cntModal = function () {
+    if (!FULLOK()) {
+      toast(lockMsg(), 1);
+      return;
+    }
+    return _cnt.apply(this, arguments);
+  };
+
+  var _rd = render;
+  render = function () {
+    var r = _rd.apply(this, arguments);
+    if (!FULLOK()) setTimeout(lockScan, 60);
+    return r;
+  };
+
+  document.addEventListener(
+    "click",
+    function (e) {
+      var t = e.target && e.target.closest ? e.target.closest("[data-lockdel]") : null;
+      if (!t || FULLOK()) return;
+      e.preventDefault();
+      e.stopPropagation();
+      toast(lockMsg(), 1);
+    },
+    true,
+  );
+})();
 
 
 function tplField(s){
