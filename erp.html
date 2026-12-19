@@ -952,7 +952,7 @@ function excelAll(){const A0=accCalc('all'),d=x=>x||'',sup=id=>{const s=(S.R.sup
  sheets.forEach((d,i)=>setTimeout(()=>{csv(d.name.toLowerCase().replace(/ /g,'-'),d.head,d.rows);window.__cn=(window.__cn||0)+1},i*800))}
 /* Admins */
 const PERMK=()=>APPS.filter(a=>STAFF_OK.includes(a[0]));
-const permTxt=ph=>{const w=permRow(ph),arr=w&&Array.isArray(w.data.sections)?w.data.sections.filter(k=>STAFF_OK.includes(k)):null,n=arr?arr.length:STAFF.filter(k=>STAFF_OK.includes(k)).length;return T('Sections','\u0627\u0644\u0623\u0642\u0633\u0627\u0645')+': '+fn(n)+' / '+fn(STAFF_OK.length)+(arr?'':' ('+T('default','\u0627\u0641\u062a\u0631\u0627\u0636\u064a')+')')};
+const permTxt=ph=>{const w=permRow(ph);const a=w&&Array.isArray(w.data.acts)?w.data.acts:(w&&Array.isArray(w.data.sections)?w.data.sections.map(function(k){return k+':v'}):[]);return T('Open','\u0645\u0641\u062a\u0648\u062d')+' '+fn(a.length)+' '+T('of','\u0645\u0646')+' '+fn(pmAll())};
 const permBoxes=sel=>`<div class="pbx" style="display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:6px">${PERMK().map(a=>`<label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" data-pk="${a[0]}" ${sel.includes(a[0])?'checked':''} style="width:auto"> ${T(a[1],a[2])}</label>`).join('')}</div>`;
 const permGet=r=>$$('[data-pk]',r).filter(x=>x.checked).map(x=>x.dataset.pk);
 const permSave=async(ph,list,caps,acts)=>{list=(Array.isArray(list)?list:[]).filter(k=>STAFF_OK.includes(k));caps=(Array.isArray(caps)?caps:[]).filter(k=>typeof CAPKEYS==='function'?CAPKEYS().indexOf(k)>=0:true);acts=Array.isArray(acts)?acts:[];const w=permRow(ph);if(w)await Q.upd(w,Object.assign({},w.data,{phone:ph,sections:list,caps:caps,acts:acts}));else await Q.add('staffperm',{phone:ph,sections:list,caps:caps,acts:acts});await load()};
@@ -4133,8 +4133,8 @@ function capGet(root) {
           "</button>",
       );
       var cnt = function () {
-        var n = m.querySelectorAll("[data-acts]:checked,[data-ck]:checked").length;
-        var all = m.querySelectorAll("[data-acts],[data-ck]").length;
+        var n = m.querySelectorAll("[data-acts]:checked").length;
+        var all = m.querySelectorAll("[data-acts]").length;
         var el = m.querySelector("#pmcount");
         if (el) el.textContent = T("Open: " + n + " of " + all, "\u0645\u0641\u062a\u0648\u062d " + n + " \u0645\u0646 " + all);
       };
@@ -4656,9 +4656,10 @@ function mount(){var top=$('header.top .grow');if(!top||$('#f3cb'))return;var b=
 mount();new MutationObserver(mount).observe(D.body,{childList:true,subtree:true});
 })();
 </script><script>(function(){var r=document.getElementById('root');if(!r)return;var t;function fix(){var c=r.querySelectorAll('.tw td');for(var i=0;i<c.length;i++){var d=c[i],x=d.textContent.trim();if(x&&x.length<=13&&!d.querySelector('button,input,select'))d.classList.add('nw')}}new MutationObserver(function(){clearTimeout(t);t=setTimeout(fix,50)}).observe(r,{childList:true,subtree:true});fix()})();</script><script>
-(function(){if(window.__spwIn)return;window.__spwIn=1;function cnt(){var w=document.getElementById('spw');if(!w)return;var n=w.querySelectorAll('[data-acts]:checked,[data-ck]:checked').length,all=w.querySelectorAll('[data-acts],[data-ck]').length;var el=document.getElementById('spwc');if(el)el.textContent='\u0645\u0641\u062a\u0648\u062d '+n+' \u0645\u0646 '+all}function role(){var r=document.getElementById('sr'),w=document.getElementById('spw');if(r&&w)w.style.display=r.value==='staff'?'':'none'}document.addEventListener('change',function(e){var t=e.target;if(!t)return;if(t.hasAttribute&&t.hasAttribute('data-acts')){var L=t.closest('label');if(L)L.classList.toggle('on',t.checked)}if(t.id==='sr'){role();cnt()}else if(t.closest&&t.closest('#spw'))cnt()},true);document.addEventListener('click',function(){setTimeout(function(){role();cnt()},40)},true);document.addEventListener('DOMContentLoaded',function(){role();cnt()});setInterval(function(){role();cnt()},700);})();
+(function(){if(window.__spwIn)return;window.__spwIn=1;function cnt(){var w=document.getElementById('spw');if(!w)return;var n=w.querySelectorAll('[data-acts]:checked').length,all=w.querySelectorAll('[data-acts]').length;var el=document.getElementById('spwc');if(el)el.textContent='\u0645\u0641\u062a\u0648\u062d '+n+' \u0645\u0646 '+all}function role(){var r=document.getElementById('sr'),w=document.getElementById('spw');if(r&&w)w.style.display=r.value==='staff'?'':'none'}document.addEventListener('change',function(e){var t=e.target;if(!t)return;if(t.hasAttribute&&t.hasAttribute('data-acts')){var L=t.closest('label');if(L)L.classList.toggle('on',t.checked)}if(t.id==='sr'){role();cnt()}else if(t.closest&&t.closest('#spw'))cnt()},true);document.addEventListener('click',function(){setTimeout(function(){role();cnt()},40)},true);document.addEventListener('DOMContentLoaded',function(){role();cnt()});setInterval(function(){role();cnt()},700);})();
 </script>
 <script>
 (function(){var tries=0;function paint(){tries++;var m=null;try{m=sessionStorage.getItem('erpmsg')}catch(e){}if(!m||tries>40)return;var em=document.getElementById('em');if(em&&em.parentNode&&!document.getElementById('erpmsgbox')){var d=document.createElement('div');d.id='erpmsgbox';d.className='bad';d.style.cssText='font-weight:700;text-align:center;margin:6px 0 10px';d.textContent=m;em.parentNode.insertBefore(d,em);try{sessionStorage.removeItem('erpmsg')}catch(e){}}else setTimeout(paint,150)}document.addEventListener('DOMContentLoaded',paint);setTimeout(paint,300);setTimeout(paint,1200);})();
 </script>
+
 </body></html>
