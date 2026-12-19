@@ -2912,13 +2912,14 @@ function phView() {
     last = ev.length ? ev[ev.length - 1].t : "";
   let bal = opening;
   const rows = [];
-  if (ev.length && opening !== 0)
-    rows.push(
-      `<div class="phr"><div class="phd">\u2014</div><div class="g"><b>${T("Opening balance", "\u0631\u0635\u064a\u062f \u0627\u0641\u062a\u062a\u0627\u062d\u064a")}</b><small>${T("balance before the first recorded movement", "\u0627\u0644\u0631\u0635\u064a\u062f \u0642\u0628\u0644 \u0623\u0648\u0644 \u062d\u0631\u0643\u0629 \u0645\u0633\u062c\u0651\u0644\u0629")}</small></div><b class="${opening < 0 ? "bad" : "mut"}">${fn(opening)}</b><span class="phb">${fn(opening)}</span></div>`,
-    );
-  let curM = "";
+  const openRow = `<div class="phr"><div class="phd">\u2014</div><div class="g"><b>${T("Opening balance", "\u0631\u0635\u064a\u062f \u0627\u0641\u062a\u062a\u0627\u062d\u064a")}</b><small>${T("balance before the first recorded movement", "\u0627\u0644\u0631\u0635\u064a\u062f \u0642\u0628\u0644 \u0623\u0648\u0644 \u062d\u0631\u0643\u0629 \u0645\u0633\u062c\u0651\u0644\u0629")}</small></div><b class="${opening < 0 ? "bad" : "mut"}">${fn(opening)}</b><span class="phb">${fn(opening)}</span></div>`;
   ev.forEach((x) => {
     bal += x.delta;
+    x.bal = bal;
+  });
+  let curM = "";
+  for (let i = ev.length - 1; i >= 0; i--) {
+    const x = ev[i];
     const m = String(x.t).slice(0, 7),
       mTxt = m
         ? new Date(m + "-01T00:00:00").toLocaleDateString(
@@ -2931,13 +2932,14 @@ function phView() {
       rows.push(`<div class="phm">${esc(mTxt)}</div>`);
     }
     rows.push(
-      `<div class="phr"><div class="phd">${esc(String(x.t).slice(5) || "\u2014")}<small class="pha">${esc(phActor(x) || T("not recorded", "\u0645\u0634 \u0645\u0633\u062c\u0651\u0644"))}</small></div><div class="g"><b>${esc(x.title)}</b><small>${esc(x.sub || "")}</small></div><b class="${x.delta >= 0 ? "ok" : "bad"}">${x.delta > 0 ? "+" : ""}${fn(x.delta)}</b><span class="phb">${fn(bal)}</span></div>`,
+      `<div class="phr"><div class="phd">${esc(String(x.t).slice(5) || "\u2014")}<small class="pha">${esc(phActor(x) || T("not recorded", "\u0645\u0634 \u0645\u0633\u062c\u0651\u0644"))}</small></div><div class="g"><b>${esc(x.title)}</b><small>${esc(x.sub || "")}</small></div><b class="${x.delta >= 0 ? "ok" : "bad"}">${x.delta > 0 ? "+" : ""}${fn(x.delta)}</b><span class="phb">${fn(x.bal)}</span></div>`,
     );
-  });
+  }
   if (!ev.length)
     rows.push(
       `<div class="mut" style="padding:14px 0">${T("No movements recorded for this product yet.", "\u0645\u0641\u064a\u0634 \u062d\u0631\u0643\u0627\u062a \u0645\u0633\u062c\u0651\u0644\u0629 \u0644\u0644\u0635\u0646\u0641 \u062f\u0647 \u0644\u0633\u0647.")}</div>`,
     );
+  else if (opening !== 0) rows.push(openRow);
   return `<h2>${T("Product history", "\u0633\u062c\u0644 \u0627\u0644\u0635\u0646\u0641")}</h2><p class="sub">${esc(p.name)} \u00b7 ${p.code}</p>
  <div class="bar"><button class="btn g2" data-go="inv">${T("Back to inventory", "\u0631\u062c\u0648\u0639 \u0644\u0644\u0645\u062e\u0632\u0648\u0646")}</button><button class="btn g2" data-pe="${esc(p.id)}">${T("Edit product", "\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0635\u0646\u0641")}</button></div>
  <div class="grid kpis" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:12px"><div class="kpi"><small>${T("Current stock", "\u0627\u0644\u0631\u0635\u064a\u062f \u0627\u0644\u062d\u0627\u0644\u064a")}</small><b>${fn(p.stock)}</b></div><div class="kpi"><small>${T("Total in", "\u0625\u062c\u0645\u0627\u0644\u064a \u062f\u0627\u062e\u0644")}</small><b class="ok">${fn(tin)}</b></div><div class="kpi"><small>${T("Total out", "\u0625\u062c\u0645\u0627\u0644\u064a \u062e\u0627\u0631\u062c")}</small><b class="bad">${fn(tout)}</b></div><div class="kpi"><small>${T("Last movement", "\u0622\u062e\u0631 \u062d\u0631\u0643\u0629")}</small><b style="font-size:15px">${esc(last || T("none", "\u0645\u0641\u064a\u0634"))}</b></div></div>
@@ -3218,7 +3220,7 @@ function cntHist(){
 }
 function cntDetail(id){
  const r=(S.R.count||[]).find(x=>String(x.id)===String(id));if(!r)return;
- const L=cntLines(r);
+ const L=cntLines(r).slice().sort((a,b)=>(N(b.diff)!==0)-(N(a.diff)!==0)||Math.abs(N(b.diff))-Math.abs(N(a.diff)));
  const m=modal(`<div class="mh"><b>${T('Count details','\u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u062c\u0631\u062f')} \u00b7 ${nbs(cntWhen(r))}</b><button class="x">\u00d7</button></div>
  <p class="mut" style="margin:0 0 8px">${cntWho(r)} \u00b7 ${nbs(fn(cntN(r)))} ${T('items','\u0635\u0646\u0641')} \u00b7 ${nbs(fn(cntDiffs(r).length))} ${T('differences','\u0641\u0631\u0642')}</p>
  <div class="tw"><table><tr><th>${T('Item','\u0627\u0644\u0635\u0646\u0641')}</th><th>${T('Expected','\u0627\u0644\u0645\u062a\u0648\u0642\u0639')}</th><th>${T('Counted','\u0627\u0644\u0645\u0639\u062f\u0648\u062f')}</th><th>${T('Difference','\u0627\u0644\u0641\u0631\u0642')}</th></tr>${L.map(x=>{const d=N(x.diff);return `<tr><td>${(()=>{const r2=xnm(x);return (r2.cd?esc(r2.cd)+' ':'')+esc(r2.nm)})()}</td><td>${nbs(fn(x.system))}</td><td>${nbs(fn(x.counted))}</td><td class="${d>0?'ok':d<0?'bad':'mut'}">${nbs((d>0?'+':'')+fn(d))}</td></tr>`}).join('')}</table></div>`);
