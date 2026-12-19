@@ -4314,6 +4314,18 @@ function capGet(root) {
     }
     var dv = box.querySelector(".lgdiv");
     if (dv && dv.parentNode) dv.parentNode.removeChild(dv);
+    var pws = box.querySelector("#pws");
+    if (pws) {
+      pws.style.position = "static";
+      pws.style.transform = "none";
+      pws.style.insetInlineEnd = "auto";
+      pws.style.marginTop = "8px";
+      pws.style.fontSize = "12.5px";
+      pws.style.padding = "6px 14px";
+      if (pws.parentNode && pws.parentNode.style) pws.parentNode.style.position = "static";
+    }
+    var pw = box.querySelector("#pw");
+    if (pw) pw.style.paddingInlineEnd = "14px";
     if (!box.querySelector(".lgnote")) {
       var flag = "";
       try {
