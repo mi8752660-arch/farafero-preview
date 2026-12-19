@@ -3438,7 +3438,14 @@ function openCatMenu(b) {
     return;
   }
   b._cmAt = now;
+  const cur0 = document.querySelector(".cmenu");
+  if (cur0 && b.dataset.open) {
+    cur0.remove();
+    delete b.dataset.open;
+    return;
+  }
   document.querySelectorAll(".cmenu").forEach((x) => x.remove());
+  b.dataset.open = "1";
   const opts = b._cmOpts || [{ v: "", t: "" }];
   const cur = filt.c || "";
   const m = document.createElement("div");
@@ -3458,6 +3465,7 @@ function openCatMenu(b) {
     m.style.top = Math.round(Math.max(8, r.top - 6 - m.offsetHeight)) + "px";
   const close = () => {
     b._cmAt = 0;
+    delete b.dataset.open;
     m.remove();
     document.removeEventListener("click", outside, true);
     document.removeEventListener("keydown", escKey, true);
@@ -3483,6 +3491,35 @@ function openCatMenu(b) {
       }),
   );
 }
+/* safety net: if the old native select is still on the page (an older cached build, or
+   AFTER.prod never ran), intercept the tap on it, stop the phone's own picker, and use
+   the in-page list instead. */
+function catFallback() {
+  if (window._cmFallback) return;
+  window._cmFallback = 1;
+  const grab = (e) => {
+    const t = e.target && e.target.closest && e.target.closest("#root #pc, #root #pcb");
+    if (!t) return;
+    const b = document.querySelector("#root #pcb");
+    if (!b) return;
+    if (!b._cmOpts) {
+      const sel = document.querySelector("#root #pc");
+      if (sel)
+        b._cmOpts = Array.prototype.map.call(sel.options, (o) => ({
+          v: o.value,
+          t: o.textContent,
+        }));
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    mcss();
+    openCatMenu(b);
+  };
+  document.addEventListener("pointerdown", grab, true);
+  document.addEventListener("click", grab, true);
+  document.addEventListener("touchstart", grab, { capture: true, passive: false });
+}
+catFallback();
 const _afterProd0 = AFTER.prod;
 AFTER.prod = () => {
   _afterProd0 && _afterProd0();
