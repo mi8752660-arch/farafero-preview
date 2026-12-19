@@ -3301,8 +3301,7 @@ function mcss() {
 .mcm{margin-inline-start:auto;flex:none;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);display:flex;align-items:center;justify-content:center;padding:0}
 .mcc{display:none}
 @media (min-width:900px){.mcc{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--mut);flex-wrap:wrap}.mcc .mcx{opacity:.45}}
-.cmf-lbl{display:none;font-size:12.5px;font-weight:700}
-@media (min-width:900px){.cmf-lbl{display:inline}}
+.cmf-lbl{display:inline;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
 .cmenu{position:fixed;z-index:120;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.55);max-height:60vh;overflow:auto}
 .cmi{padding:11px 12px;border-radius:10px;font-size:14px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmi.on{background:rgba(212,175,90,.16);color:var(--gold,#d4af5a);font-weight:700}
@@ -3427,7 +3426,9 @@ function catMenu() {
     sel.remove();
   }
   const sp = b.querySelector("span");
-  if (sp) sp.textContent = T("All categories", "\u0643\u0644 \u0627\u0644\u0623\u0642\u0633\u0627\u0645");
+  if (sp) sp.textContent = T("Categories", "\u0627\u0644\u0623\u0642\u0633\u0627\u0645");
+  const chev = b.parentElement && b.parentElement.querySelector('span[style*="pointer-events:none"]');
+  if (chev) chev.style.transform = "rotate(90deg)";
   if (!b.dataset.cm) {
     b.dataset.cm = "1";
     b.onclick = (ev) => {
@@ -3445,7 +3446,7 @@ function catMenu() {
     f = document.createElement("button");
     f.className = "btn g2";
     f.id = "cmf";
-    f.style.cssText = "flex:none;width:44px;min-width:44px;padding:0;justify-content:center;gap:6px";
+    f.style.cssText = "flex:0 1 auto;min-width:0;max-width:46%;padding:0 10px;gap:6px";
     f.onclick = (ev) => {
       if (ev) ev.stopPropagation();
       openCatMenu(f, b);
@@ -3456,8 +3457,10 @@ function catMenu() {
   f.setAttribute("aria-label", f.title);
   f.innerHTML =
     ic("list", 16) +
-    (label ? '<span class="cmf-lbl">' + esc(label) + "</span>" : "");
-  if (label) f.style.width = f.style.minWidth = "auto";
+    '<span class="cmf-lbl">' +
+    esc(label || T("All categories", "\u0643\u0644 \u0627\u0644\u0623\u0642\u0633\u0627\u0645")) +
+    "</span>";
+  f.style.width = f.style.minWidth = "auto";
   f.style.outline = filt.c ? "2px solid var(--gold,#d4af5a)" : "";
 }
 function openCatMenu(anchor, b) {
@@ -3524,6 +3527,40 @@ const _afterProd0 = AFTER.prod;
 AFTER.prod = () => {
   _afterProd0 && _afterProd0();
   catMenu();
+};
+
+/* A cancelled order must read as both sides: the sale (+) and the refund (-), netting zero.
+   The day close used to skip cancelled invoices entirely, so only the return side showed and
+   the drawer went negative. Pair each cancelled invoice with its same-day return and count
+   the sale side too. */
+const _dayCalc0 = dayCalc;
+dayCalc = function () {
+  const d = _dayCalc0();
+  const t = d.t;
+  const inv = (S.R && S.R.invoice) || [];
+  const rets = (S.R && S.R.ret) || [];
+  inv.forEach((r) => {
+    const x = r.data || {};
+    if (String(x.date || "").slice(0, 10) !== t) return;
+    if (x.status !== "cancelled") return;
+    const paired = rets.some((q) => {
+      const y = q.data || {};
+      return (
+        String(y.refId) === String(r.id) &&
+        String(y.date || "").slice(0, 10) === t &&
+        /sale|\u0628\u064a\u0639/i.test(String(y.type))
+      );
+    });
+    if (!paired) return;
+    const tot = Math.round(N(x.total));
+    if (!tot) return;
+    const b = pmBucket(x.payment);
+    if (d.B[b]) d.B[b].in += tot;
+    d.sales += tot;
+    d.nInv++;
+  });
+  d.exp_cash = d.B.cash.in - d.B.cash.out;
+  return d;
 };
 
 
