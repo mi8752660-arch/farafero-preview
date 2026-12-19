@@ -2636,6 +2636,126 @@ AFTER.rep = function () {
   );
 };
 
+/* ---------- 6) quiet line icons on every section header ---------- */
+
+var XIC = {
+  chart: '<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',
+  coins:
+    '<circle cx="9" cy="9" r="5"/><path d="M14.5 8.2A5 5 0 1 1 9 16"/><path d="M9 6.5v5M7.6 9h2.8"/>',
+  wallet:
+    '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="17" cy="14.5" r="1.2"/>',
+  box: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/>',
+  cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.1a2 2 0 0 0 2-1.5L21.5 8H6"/>',
+  users:
+    '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M17 4.5a3.5 3.5 0 0 1 0 7M22 20c0-2.6-1.7-4.6-4.5-5.5"/>',
+  truck:
+    '<path d="M1 4h13v12H1zM14 8h4l3 3v5h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  receipt: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  cloud:
+    '<path d="M7 18a4 4 0 0 1 .6-8A5.5 5.5 0 0 1 18 11a3.5 3.5 0 0 1-.5 7z"/><path d="M12 14v5M9.5 16.5L12 19l2.5-2.5"/>',
+  chat:
+    '<path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.2-4.6A8 8 0 0 1 9 4h4a8 8 0 0 1 8 8z"/>',
+  tag: '<path d="M20.5 12.5l-8 8a2 2 0 0 1-2.8 0L3 14V3h11l6.5 6.5a2 2 0 0 1 0 3z"/><circle cx="7.5" cy="7.5" r="1.3"/>',
+  calc:
+    '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 12h2M12 12h2M16 12h.5M8 16h2M12 16h2M16 16h.5"/>',
+  book: '<path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 8h6M8 12h6"/>',
+  star: '<path d="M12 3l2.7 5.6 6.3.9-4.5 4.4 1 6.1-5.5-2.9-5.5 2.9 1-6.1L3 9.5l6.3-.9z"/>',
+  barcode: '<path d="M4 5v14M8 5v14M11.5 5v9M15 5v14M19 5v14"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  alert: '<path d="M12 3.5L22 20H2z"/><path d="M12 9.5v5M12 17.2v.3"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-9 9"/>',
+  palette:
+    '<path d="M12 21a9 9 0 1 1 9-9c0 2.2-1.8 3.5-4 3.5h-1.5a2 2 0 0 0-1.6 3.2A1.8 1.8 0 0 1 12 21z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.5M3.5 12h.5M3.5 18h.5"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 4.6 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 11.5 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 22.4 11a2 2 0 1 1 0 4 1.7 1.7 0 0 0-1.5 1z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/>',
+  ruler:
+    '<path d="M3 16.5L16.5 3l4.5 4.5L7.5 21z"/><path d="M7 12.5l2 2M10.5 9l2 2M14 5.5l2 2"/>',
+  dot: '<circle cx="12" cy="12" r="3.5"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/>',
+  file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+};
+var XMAP = [
+  [["\u0645\u062d\u062a\u0627\u062c", "reorder"], "alert"],
+  [["\u0645\u0628\u064a\u0639\u0627\u062a", "\u0625\u064a\u0631\u0627\u062f", "sales", "revenue", "\u0628\u064a\u0639"], "chart"],
+  [["\u0631\u0628\u062d", "\u0645\u0643\u0633\u0628", "profit", "margin"], "coins"],
+  [["\u0643\u0627\u0634", "\u062e\u0632\u0646\u0629", "treasury", "cash", "\u062f\u0631\u062c"], "wallet"],
+  [["\u0645\u062e\u0632\u0648\u0646", "\u0635\u0646\u0641", "\u0623\u0635\u0646\u0627\u0641", "inventory", "stock", "\u064a\u0643\u0641\u064a"], "box"],
+  [["\u0637\u0644\u0628\u0627\u062a", "\u0623\u0648\u0631\u062f\u0631", "orders", "order"], "cart"],
+  [["\u0639\u0645\u0644\u0627\u0621", "customers", "\u0639\u0645\u064a\u0644"], "users"],
+  [["\u0645\u0648\u0631\u062f", "\u0645\u0634\u062a\u0631\u064a\u0627\u062a", "supplier", "purchas"], "truck"],
+  [["\u0645\u0635\u0631\u0648\u0641", "expense"], "receipt"],
+  [["\u0645\u0648\u0638\u0641", "employees", "\u062d\u0636\u0648\u0631"], "users"],
+  [["\u0646\u0633\u062e\u0629", "backup", "\u0627\u062d\u062a\u064a\u0627\u0637"], "cloud"],
+  [["\u0648\u0627\u062a\u0633\u0627\u0628", "\u0631\u0633\u0627\u0644\u0629", "whatsapp", "\u062a\u0648\u0627\u0635\u0644"], "chat"],
+  [["\u062a\u0642\u0631\u064a\u0631", "\u062a\u0642\u0627\u0631\u064a\u0631", "report"], "chart"],
+  [["\u0625\u0639\u062f\u0627\u062f\u0627\u062a", "settings"], "gear"],
+  [["\u0623\u0645\u0627\u0646", "security"], "shield"],
+  [["\u0644\u0648\u062c\u0648", "logo"], "image"],
+  [["\u0623\u0644\u0648\u0627\u0646", "colors"], "palette"],
+  [["\u0634\u062d\u0646", "shipping", "\u062a\u0648\u0635\u064a\u0644"], "truck"],
+  [["\u062e\u0635\u0645", "promo", "\u0643\u0648\u062f"], "tag"],
+  [["\u0645\u0631\u062a\u062c\u0639", "returns"], "undo"],
+  [["\u0645\u062d\u0627\u0633\u0628", "accounting", "\u0642\u064a\u0648\u062f", "journal"], "book"],
+  [["\u062a\u0642\u0641\u064a\u0644", "close", "shift"], "lock"],
+  [["\u0645\u0642\u0627\u0633", "sizes"], "ruler"],
+  [["\u0645\u0634\u0631\u0641", "admins", "\u0635\u0644\u0627\u062d\u064a"], "shield"],
+  [["\u0633\u062c\u0644", "activity", "log"], "list"],
+  [["\u0645\u0631\u0627\u062c\u0639\u0627\u062a", "reviews"], "star"],
+  [["\u0628\u0627\u0631\u0643\u0648\u062f", "barcode"], "barcode"],
+  [["\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629", "today", "\u064a\u0648\u0645"], "sun"],
+  [["\u0648\u0642\u062a", "\u064a\u0643\u0641\u064a", "days"], "clock"],
+  [["\u0645\u0644\u0635\u0642", "label"], "tag"],
+  [["\u0628\u0627\u0646\u0631", "banner", "\u0635\u0648\u0631\u0629"], "image"],
+  [["\u062a\u0646\u0628\u064a\u0647", "alert"], "alert"],
+  [["\u0645\u0644\u0641", "file", "\u0635\u0641\u062d\u0627\u062a"], "file"],
+];
+function pickIcon(txt) {
+  const t = String(txt || "").toLowerCase();
+  for (const [keys, name] of XMAP)
+    for (const k of keys) if (t.indexOf(k.toLowerCase()) >= 0) return name;
+  return "dot";
+}
+function xsvg(name, size) {
+  const s = size || 16;
+  return `<svg class="hico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${XIC[name] || XIC.dot}</svg>`;
+}
+function decorIcons() {
+  const root = document.getElementById("root");
+  if (!root) return;
+  root.querySelectorAll(".card h3, #setv .sect-h").forEach((h) => {
+    if (h.dataset.ic) return;
+    h.dataset.ic = "1";
+    const name = pickIcon(h.textContent);
+    h.insertAdjacentHTML("afterbegin", xsvg(name, 17));
+  });
+  root.querySelectorAll("table th").forEach((th) => {
+    if (th.dataset.ic) return;
+    const t = (th.textContent || "").trim();
+    if (t !== "\u064a\u0643\u0641\u064a" && t !== "Lasts") return;
+    th.dataset.ic = "1";
+    th.insertAdjacentHTML("afterbegin", xsvg("clock", 13));
+  });
+}
+var _rend0 = render;
+render = function () {
+  _rend0.apply(null, arguments);
+  try {
+    decorIcons();
+  } catch (e) {}
+};
+
+(function () {
+  if (document.getElementById("hicocss")) return;
+  var s = document.createElement("style");
+  s.id = "hicocss";
+  s.textContent =
+    ".hico{vertical-align:-3px;margin-inline-end:7px;color:var(--gold);opacity:.8;flex:none}th .hico{vertical-align:-2px;margin-inline-end:4px;opacity:.6}";
+  document.head.appendChild(s);
+})();
+
 
 function tplField(s){
  return `<div class="fg"><label for="s_owat">${T('WhatsApp order message','\u0631\u0633\u0627\u0644\u0629 \u0648\u0627\u062a\u0633\u0627\u0628 \u0627\u0644\u0637\u0644\u0628')}</label><textarea id="s_owat" rows="6" style="min-height:150px;line-height:1.9">${esc(String(s.orderMsgTpl||'').trim()||defOrdMsg())}</textarea><small class="hint">${T('Used by the WhatsApp button on every order. These words are replaced: {customer} {store} {no} {items} {total} {status} {date}','\u0628\u064a\u0633\u062a\u062e\u062f\u0645\u0647\u0627 \u0632\u0631\u0627\u0631 \u0648\u0627\u062a\u0633\u0627\u0628 \u0641\u064a \u0643\u0644 \u0623\u0648\u0631\u062f\u0631. \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u062f\u064a \u0628\u062a\u062a\u0628\u062f\u0644: {customer} {store} {no} {items} {total} {status} {date}')}</small></div>`;
