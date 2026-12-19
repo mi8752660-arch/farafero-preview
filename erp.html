@@ -3263,6 +3263,127 @@ AFTER.cnt=()=>{
 };
 VIEWS.cnt=cnt2;
 
+/* ---------- mobile: inventory cards, product menu, edit dialog ---------- */
+function mcss() {
+  if (document.getElementById("mcss")) return;
+  const s = document.createElement("style");
+  s.id = "mcss";
+  s.textContent = `
+.only-phone{display:none}
+@media (max-width:899px){
+ .only-desk{display:none!important}
+ .only-phone{display:block}
+ .mcards{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+ .mcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 13px;box-shadow:var(--sh)}
+ .mct{display:flex;align-items:baseline;gap:10px;justify-content:space-between}
+ .mct b{font-size:15px;line-height:1.3;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .mcq{flex:none;font-size:13px;font-weight:800;color:var(--ok);white-space:nowrap}
+ .mcq.low{color:var(--bad)}
+ .mcb{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:12.5px;color:var(--mut);flex-wrap:nowrap;min-width:0}
+ .mcb>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ .mcb .mcx{opacity:.45;flex:none}
+ .mcm{margin-inline-start:auto;flex:none;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);display:flex;align-items:center;justify-content:center;padding:0}
+ .mmenu{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+ .mmenu .btn{width:100%;justify-content:flex-start;gap:10px;min-height:48px;box-sizing:border-box}
+ .fld{display:block;margin-top:14px}
+ .fld .fl{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:700;margin-bottom:6px}
+ .fld .fh{font-weight:600;color:var(--mut);font-size:11.5px}
+ .fld input,.fld select{width:100%;box-sizing:border-box}
+ .fld .fhint{display:block;margin-top:6px;color:var(--mut);font-size:11.5px;line-height:1.5}
+ .adjm>div{display:flex;flex-direction:column;padding:0;overflow:hidden}.adjm .mh{padding:16px 20px 2px;margin:0}.adjm .mbody{overflow:auto;padding:2px 20px 14px}.adjm .mpri{position:static;margin:0;padding:12px 20px 18px;border-radius:0}.adjm .fld,.adjm .fhint,.adjm .mbody .mut{text-align:start}.adjm .fld input,.adjm .fld select{text-align:start}.mpri{position:sticky;bottom:0;margin:18px -20px -20px;padding:12px 20px 18px;background:var(--card);border-top:1px solid var(--line)}
+ .mpri .btn{width:100%;justify-content:center;min-height:48px}
+}
+`;
+  document.head.appendChild(s);
+}
+function mInvCards() {
+  const q = (filt.q || "").toLowerCase();
+  const l = S.P.filter(
+    (p) =>
+      (!filt.nb || !p.ownBc) &&
+      (!q || (p.name + p.code + " " + (p.barcode || "")).toLowerCase().includes(q)),
+  );
+  if (!l.length)
+    return `<div class="mcards only-phone"><div class="card"><div class="mut">${T("No products", "\u0645\u0641\u064a\u0634 \u0645\u0646\u062a\u062c\u0627\u062a")}</div></div></div>`;
+  return `<div class="mcards only-phone">${l
+    .map(
+      (p) => `<div class="mcard">
+  <div class="mct"><b>${esc(p.name)}</b><span class="mcq ${p.stock <= S.low ? "low" : ""}">${nbs(fn(p.stock))} ${T("pcs", "\u0642\u0637\u0639\u0629")}</span></div>
+  <div class="mcb"><span>${esc(p.code)}</span><span class="mcx">\u00b7</span><span>${cntMoney(p.price)}</span><span class="mcx">\u00b7</span><span>${daysLeftTxt(p)}</span><button class="mcm" data-pmenu="${esc(p.id)}">${ic("more", 18)}</button></div>
+ </div>`,
+    )
+    .join("")}</div>`;
+}
+function prodMenu(id) {
+  const p = S.P.find((x) => x.id === id);
+  if (!p) return;
+  const m = modal(`<div class="mh"><b>${esc(p.name)}</b><button class="x">\u00d7</button></div>
+ <div class="mut" style="margin:-2px 0 2px">${esc(p.code)} \u00b7 ${T("In stock", "\u0641\u064a \u0627\u0644\u0645\u062e\u0632\u0648\u0646")} ${nbs(fn(p.stock))} ${T("pcs", "\u0642\u0637\u0639\u0629")} \u00b7 ${cntMoney(p.price)}</div>
+ <div class="mmenu">
+  <button class="btn g2" data-mm="ph">${ic("receipt", 18)}<span>${T("Product history", "\u0633\u062c\u0644 \u0627\u0644\u0635\u0646\u0641")}</span></button>
+  <button class="btn g2" data-mm="lbl">${ic("prod", 18)}<span>${T("Barcode label", "\u0645\u0644\u0635\u0642 \u0627\u0644\u0628\u0627\u0631\u0643\u0648\u062f")}</span></button>
+  <button class="btn g2" data-mm="adj">${ic("gear", 18)}<span>${T("Edit product", "\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0635\u0646\u0641")}</span></button>
+ </div>`);
+  $$("[data-mm]", m).forEach((b) => {
+    b.onclick = () => {
+      const k = b.dataset.mm;
+      m.remove();
+      if (k === "ph") phOpen(id);
+      else if (k === "lbl") labelSheet(p);
+      else adjModal(id);
+    };
+  });
+}
+function adjModal2(id) {
+  const p = S.P.find((x) => x.id === id);
+  if (!p) return;
+  const m = modal(`<div class="mh"><b>${T("Edit product", "\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0635\u0646\u0641")}</b><button class="x">\u00d7</button></div>
+ <div class="mbody"><div class="mut" style="margin:0 0 2px">${esc(p.name)} \u00b7 ${esc(p.code)}</div>
+ <label class="fld"><span class="fl">${T("New quantity", "\u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u062c\u062f\u064a\u062f\u0629")}<span class="fh">${T("now", "\u062f\u0644\u0648\u0642\u062a\u064a")} ${nbs(fn(p.stock))} ${T("pcs", "\u0642\u0637\u0639\u0629")}</span></span>
+  <input id="d" type="number" step="1" min="0" max="100000" inputmode="numeric" value="${p.stock}">
+  <span class="fhint">${T("It replaces the current quantity, nothing is added to it.", "\u0628\u062a\u062a\u062d\u0644 \u0645\u062d\u0644 \u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u062d\u0627\u0644\u064a\u0629\u060c \u0645\u0634 \u0628\u062a\u062a\u0636\u0627\u0641 \u0639\u0644\u064a\u0647\u0627.")}</span></label>
+ <label class="fld"><span class="fl">${T("Reason", "\u0627\u0644\u0633\u0628\u0628")}</span>
+  <select id="r"><option value="\u062c\u0631\u062f">${T("Stock count", "\u062c\u0631\u062f")}</option><option value="\u062a\u0627\u0644\u0641">${T("Damaged", "\u062a\u0627\u0644\u0641")}</option><option value="\u0647\u062f\u064a\u0629 / \u0639\u064a\u0646\u0629">${T("Gift / sample", "\u0647\u062f\u064a\u0629 / \u0639\u064a\u0646\u0629")}</option><option value="\u0645\u0631\u062a\u062c\u0639">${T("Return", "\u0645\u0631\u062a\u062c\u0639")}</option><option value="\u0623\u062e\u0631\u0649">${T("Other", "\u0623\u062e\u0631\u0649")}</option></select></label>
+ <label class="fld"><span class="fl">${T("Purchase price (cost)", "\u0633\u0639\u0631 \u0627\u0644\u0634\u0631\u0627\u0621 (\u0627\u0644\u062a\u0643\u0644\u0641\u0629)")}<span class="fh">${T("per piece", "\u0644\u0644\u0642\u0637\u0639\u0629")}</span></span>
+  <input id="c" type="number" step="1" inputmode="numeric" value="${p.cost || ""}"></label>
+</div><div class="mpri"><button class="btn" id="ok">${T("Save changes", "\u062d\u0641\u0638 \u0627\u0644\u062a\u0639\u062f\u064a\u0644")}</button></div>`);
+  m.classList.add("adjm");
+  $("#ok", m).onclick = () =>
+    run(
+      async () => {
+        const raw = $("#d", m).value.trim(),
+          c = $("#c", m).value;
+        if (raw === "" || !/^\d+$/.test(raw))
+          throw new Error(
+            T(
+              "Enter the quantity as a whole number (0 or more)",
+              "\u0627\u0643\u062a\u0628 \u0627\u0644\u0643\u0645\u064a\u0629 \u0631\u0642\u0645 \u0635\u062d\u064a\u062d (0 \u0623\u0648 \u0623\u0643\u062a\u0631)",
+            ),
+          );
+        const cur = S.P.find((x) => x.id === id),
+          d = Math.min(100000, parseInt(raw, 10)) - cur.stock;
+        if (d) await Q.adjust(id, d, $("#r", m).value);
+        if (String(c) !== String(cur.cost || "")) await Q.cost(id, c);
+        m.remove();
+      },
+      T("Saved", "\u062a\u0645 \u0627\u0644\u062d\u0641\u0638"),
+    );
+}
+const _afterInv0 = AFTER.inv;
+AFTER.inv = () => {
+  mcss();
+  _afterInv0 && _afterInv0();
+  const t = document.querySelector("#root .card.tw");
+  if (t) {
+    t.classList.add("only-desk");
+    t.insertAdjacentHTML("beforebegin", mInvCards());
+  }
+  $$("[data-pmenu]").forEach(
+    (b) => (b.onclick = () => prodMenu(b.dataset.pmenu)),
+  );
+};
+adjModal = adjModal2;
+
 
 function tplField(s){
  return `<div class="fg"><label for="s_owat">${T('WhatsApp order message','\u0631\u0633\u0627\u0644\u0629 \u0648\u0627\u062a\u0633\u0627\u0628 \u0627\u0644\u0637\u0644\u0628')}</label><textarea id="s_owat" rows="6" style="min-height:150px;line-height:1.9">${esc(String(s.orderMsgTpl||'').trim()||defOrdMsg())}</textarea><small class="hint">${T('Used by the WhatsApp button on every order. These words are replaced: {customer} {store} {no} {items} {total} {status} {date}','\u0628\u064a\u0633\u062a\u062e\u062f\u0645\u0647\u0627 \u0632\u0631\u0627\u0631 \u0648\u0627\u062a\u0633\u0627\u0628 \u0641\u064a \u0643\u0644 \u0623\u0648\u0631\u062f\u0631. \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u062f\u064a \u0628\u062a\u062a\u0628\u062f\u0644: {customer} {store} {no} {items} {total} {status} {date}')}</small></div>`;
