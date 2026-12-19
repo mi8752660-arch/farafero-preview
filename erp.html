@@ -3283,29 +3283,33 @@ function mcss() {
   s.id = "mcss";
   s.textContent = `
 .only-phone{display:none}
-@media (max-width:899px){
- .only-desk{display:none!important}
- .only-phone{display:block}
- .mcards{display:flex;flex-direction:column;gap:8px;margin-top:12px}
- .mcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 13px;box-shadow:var(--sh)}
- .mct{display:flex;align-items:baseline;gap:10px;justify-content:space-between}
- .mct b{font-size:15px;line-height:1.3;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .mcq{flex:none;font-size:13px;font-weight:800;color:var(--ok);white-space:nowrap}
- .mcq.low{color:var(--bad)}
- .mcb{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:12.5px;color:var(--mut);flex-wrap:nowrap;min-width:0}
- .mcb>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
- .mcb .mcx{opacity:.45;flex:none}
- .mcm{margin-inline-start:auto;flex:none;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);display:flex;align-items:center;justify-content:center;padding:0}
- .mmenu{display:flex;flex-direction:column;gap:8px;margin-top:8px}
- .mmenu .btn{width:100%;justify-content:flex-start;gap:10px;min-height:48px;box-sizing:border-box}
- .fld{display:block;margin-top:14px}
- .fld .fl{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:700;margin-bottom:6px}
- .fld .fh{font-weight:600;color:var(--mut);font-size:11.5px}
- .fld input,.fld select{width:100%;box-sizing:border-box}
- .fld .fhint{display:block;margin-top:6px;color:var(--mut);font-size:11.5px;line-height:1.5}
- .adjm>div{display:flex;flex-direction:column;padding:0;overflow:hidden}.adjm .mh{padding:16px 20px 2px;margin:0}.adjm .mbody{overflow:auto;padding:2px 20px 14px}.adjm .mpri{position:static;margin:0;padding:12px 20px 18px;border-radius:0}.adjm .fld,.adjm .fhint,.adjm .mbody .mut{text-align:start}.adjm .fld input,.adjm .fld select{text-align:start}.mpri{position:sticky;bottom:0;margin:18px -20px -20px;padding:12px 20px 18px;background:var(--card);border-top:1px solid var(--line)}
- .mpri .btn{width:100%;justify-content:center;min-height:48px}
-}
+.only-desk{display:none!important}
+.mcards{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+@media (min-width:900px){.mcards{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}}
+.mcard{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 13px;box-shadow:var(--sh)}
+.mthumb{display:none;flex:none}
+.mthumb img{width:46px;height:46px;object-fit:cover;border-radius:10px;display:block}
+@media (min-width:900px){.mthumb{display:block}}
+.mmain{flex:1;min-width:0}
+.mct{display:flex;align-items:baseline;gap:10px;justify-content:space-between}
+.mct b{font-size:15px;line-height:1.3;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcq{flex:none;font-size:13px;font-weight:800;color:var(--ok);white-space:nowrap}
+.mcq.low{color:var(--bad)}
+.mcb{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:12.5px;color:var(--mut);flex-wrap:nowrap;min-width:0}
+.mcb>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mcb .mcx{opacity:.45;flex:none}
+.mcm{margin-inline-start:auto;flex:none;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);display:flex;align-items:center;justify-content:center;padding:0}
+.mcc{display:none}
+@media (min-width:900px){.mcc{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--mut);flex-wrap:wrap}.mcc .mcx{opacity:.45}}
+.mmenu{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.mmenu .btn{width:100%;justify-content:flex-start;gap:10px;min-height:48px;box-sizing:border-box}
+.fld{display:block;margin-top:14px}
+.fld .fl{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:700;margin-bottom:6px}
+.fld .fh{font-weight:600;color:var(--mut);font-size:11.5px}
+.fld input,.fld select{width:100%;box-sizing:border-box}
+.fld .fhint{display:block;margin-top:6px;color:var(--mut);font-size:11.5px;line-height:1.5}
+.adjm>div{display:flex;flex-direction:column;padding:0;overflow:hidden}.adjm .mh{padding:16px 20px 2px;margin:0}.adjm .mbody{overflow:auto;padding:2px 20px 14px}.adjm .mpri{position:static;margin:0;padding:12px 20px 18px;border-radius:0}.adjm .fld,.adjm .fhint,.adjm .mbody .mut{text-align:start}.adjm .fld input,.adjm .fld select{text-align:start}.mpri{position:sticky;bottom:0;margin:18px -20px -20px;padding:12px 20px 18px;background:var(--card);border-top:1px solid var(--line)}
+.mpri .btn{width:100%;justify-content:center;min-height:48px}
 `;
   document.head.appendChild(s);
 }
@@ -3317,12 +3321,16 @@ function mInvCards() {
       (!q || (p.name + p.code + " " + (p.barcode || "")).toLowerCase().includes(q)),
   );
   if (!l.length)
-    return `<div class="mcards only-phone"><div class="card"><div class="mut">${T("No products", "\u0645\u0641\u064a\u0634 \u0645\u0646\u062a\u062c\u0627\u062a")}</div></div></div>`;
-  return `<div class="mcards only-phone">${l
+    return `<div class="mcards"><div class="card"><div class="mut">${T("No products", "\u0645\u0641\u064a\u0634 \u0645\u0646\u062a\u062c\u0627\u062a")}</div></div></div>`;
+  return `<div class="mcards">${l
     .map(
       (p) => `<div class="mcard">
+  <div class="mthumb">${thm(p)}</div>
+  <div class="mmain">
   <div class="mct"><b>${esc(p.name)}</b><span class="mcq ${p.stock <= S.low ? "low" : ""}">${nbs(fn(p.stock))} ${T("pcs", "\u0642\u0637\u0639\u0629")}</span></div>
   <div class="mcb"><span>${esc(p.code)}</span><span class="mcx">\u00b7</span><span>${cntMoney(p.price)}</span><span class="mcx">\u00b7</span><span>${daysLeftTxt(p)}</span><button class="mcm" data-pmenu="${esc(p.id)}">${ic("more", 18)}</button></div>
+  <div class="mcc"><span>${T("Cost", "\u0627\u0644\u062a\u0643\u0644\u0641\u0629")} ${fm(p.cost)}</span><span class="mcx">\u00b7</span><span>${T("Margin", "\u0627\u0644\u0647\u0627\u0645\u0634")} ${p.price ? Math.round((p.price - p.cost) / p.price * 100) : 0}%</span>${p.barcode && p.barcode !== p.code ? `<span class="mcx">\u00b7</span><span dir="ltr">${esc(p.barcode)}</span>` : ""}</div>
+  </div>
  </div>`,
     )
     .join("")}</div>`;
