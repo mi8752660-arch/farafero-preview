@@ -3301,6 +3301,8 @@ function mcss() {
 .mcm{margin-inline-start:auto;flex:none;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);display:flex;align-items:center;justify-content:center;padding:0}
 .mcc{display:none}
 @media (min-width:900px){.mcc{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--mut);flex-wrap:wrap}.mcc .mcx{opacity:.45}}
+.cmf-lbl{display:none;font-size:12.5px;font-weight:700}
+@media (min-width:900px){.cmf-lbl{display:inline}}
 .cmenu{position:fixed;z-index:120;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.55);max-height:60vh;overflow:auto}
 .cmi{padding:11px 12px;border-radius:10px;font-size:14px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmi.on{background:rgba(212,175,90,.16);color:var(--gold,#d4af5a);font-weight:700}
@@ -3409,13 +3411,13 @@ AFTER.inv = () => {
 };
 adjModal = adjModal2;
 
-/* \u00ab\u0643\u0644 \u0627\u0644\u0623\u0642\u0633\u0627\u0645\u00bb was a native <select> made invisible over the styled button.
-   Native pickers are unreliable here and the button only responded on part of its area,
-   so it is now an ordinary in-page list that opens and closes on tap. */
+/* \u00ab\u0643\u0644 \u0627\u0644\u0623\u0642\u0633\u0627\u0645\u00bb is a navigation button: it opens the categories screen, where a section's
+   name and details are edited. The invisible native <select> that sat over it and swallowed
+   taps is removed, and category filtering gets its own small button beside it. */
 function catMenu() {
   mcss();
   const b = document.querySelector("#root #pcb");
-  if (!b || b.dataset.cm) return;
+  if (!b) return;
   const sel = document.querySelector("#root #pc");
   if (sel) {
     b._cmOpts = Array.prototype.map.call(sel.options, (o) => ({
@@ -3424,29 +3426,56 @@ function catMenu() {
     }));
     sel.remove();
   }
-  b.dataset.cm = "1";
-  b.style.cursor = "pointer";
-  b.onclick = (ev) => {
-    if (ev) ev.stopPropagation();
-    openCatMenu(b);
-  };
+  const sp = b.querySelector("span");
+  if (sp) sp.textContent = T("All categories", "\u0643\u0644 \u0627\u0644\u0623\u0642\u0633\u0627\u0645");
+  if (!b.dataset.cm) {
+    b.dataset.cm = "1";
+    b.onclick = (ev) => {
+      if (ev) ev.preventDefault();
+      S.cv = null;
+      S.cq = "";
+      location.hash = "#/cats";
+    };
+  }
+  const opts = b._cmOpts || [];
+  const cur = opts.filter((o) => o.v === (filt.c || ""))[0];
+  const label = filt.c && cur ? cur.t : "";
+  let f = document.querySelector("#root #cmf");
+  if (!f) {
+    f = document.createElement("button");
+    f.className = "btn g2";
+    f.id = "cmf";
+    f.style.cssText = "flex:none;width:44px;min-width:44px;padding:0;justify-content:center;gap:6px";
+    f.onclick = (ev) => {
+      if (ev) ev.stopPropagation();
+      openCatMenu(f, b);
+    };
+    b.parentElement.insertBefore(f, b);
+  }
+  f.title = T("Filter by category", "\u062a\u0635\u0641\u064a\u0629 \u0628\u0627\u0644\u0642\u0633\u0645");
+  f.setAttribute("aria-label", f.title);
+  f.innerHTML =
+    ic("list", 16) +
+    (label ? '<span class="cmf-lbl">' + esc(label) + "</span>" : "");
+  if (label) f.style.width = f.style.minWidth = "auto";
+  f.style.outline = filt.c ? "2px solid var(--gold,#d4af5a)" : "";
 }
-function openCatMenu(b) {
+function openCatMenu(anchor, b) {
   const now = Date.now();
-  if (b._cmAt && now - b._cmAt < 450) {
-    b._cmAt = now;
+  if (anchor._cmAt && now - anchor._cmAt < 450) {
+    anchor._cmAt = now;
     return;
   }
-  b._cmAt = now;
+  anchor._cmAt = now;
   const cur0 = document.querySelector(".cmenu");
-  if (cur0 && b.dataset.open) {
+  if (cur0 && anchor.dataset.open) {
     cur0.remove();
-    delete b.dataset.open;
+    delete anchor.dataset.open;
     return;
   }
   document.querySelectorAll(".cmenu").forEach((x) => x.remove());
-  b.dataset.open = "1";
-  const opts = b._cmOpts || [{ v: "", t: "" }];
+  anchor.dataset.open = "1";
+  const opts = (b && b._cmOpts) || [{ v: "", t: "" }];
   const cur = filt.c || "";
   const m = document.createElement("div");
   m.className = "cmenu";
@@ -3457,22 +3486,22 @@ function openCatMenu(b) {
     )
     .join("");
   (document.querySelector("#root") || document.body).appendChild(m);
-  const r = b.getBoundingClientRect();
+  const r = anchor.getBoundingClientRect();
   m.style.top = Math.round(r.bottom + 6) + "px";
   m.style.left = Math.round(r.left) + "px";
   m.style.width = Math.round(Math.max(r.width, 200)) + "px";
   if (r.bottom + 60 + m.offsetHeight > window.innerHeight)
     m.style.top = Math.round(Math.max(8, r.top - 6 - m.offsetHeight)) + "px";
   const close = () => {
-    b._cmAt = 0;
-    delete b.dataset.open;
+    anchor._cmAt = 0;
+    delete anchor.dataset.open;
     m.remove();
     document.removeEventListener("click", outside, true);
     document.removeEventListener("keydown", escKey, true);
     window.removeEventListener("scroll", close, true);
   };
   const outside = (e) => {
-    if (!m.contains(e.target) && e.target !== b) close();
+    if (!m.contains(e.target) && e.target !== anchor) close();
   };
   const escKey = (e) => {
     if (e.key === "Escape") close();
@@ -3491,35 +3520,6 @@ function openCatMenu(b) {
       }),
   );
 }
-/* safety net: if the old native select is still on the page (an older cached build, or
-   AFTER.prod never ran), intercept the tap on it, stop the phone's own picker, and use
-   the in-page list instead. */
-function catFallback() {
-  if (window._cmFallback) return;
-  window._cmFallback = 1;
-  const grab = (e) => {
-    const t = e.target && e.target.closest && e.target.closest("#root #pc, #root #pcb");
-    if (!t) return;
-    const b = document.querySelector("#root #pcb");
-    if (!b) return;
-    if (!b._cmOpts) {
-      const sel = document.querySelector("#root #pc");
-      if (sel)
-        b._cmOpts = Array.prototype.map.call(sel.options, (o) => ({
-          v: o.value,
-          t: o.textContent,
-        }));
-    }
-    e.preventDefault();
-    e.stopPropagation();
-    mcss();
-    openCatMenu(b);
-  };
-  document.addEventListener("pointerdown", grab, true);
-  document.addEventListener("click", grab, true);
-  document.addEventListener("touchstart", grab, { capture: true, passive: false });
-}
-catFallback();
 const _afterProd0 = AFTER.prod;
 AFTER.prod = () => {
   _afterProd0 && _afterProd0();
