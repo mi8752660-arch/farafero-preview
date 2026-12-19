@@ -1028,9 +1028,20 @@ const audLine=r=>{const d=String(r.detail||''),a=r.action,rf=String(r.ref||''),n
  if(a==='team')return X(T('team: ','\u0627\u0644\u0641\u0631\u064a\u0642: ')+d);
  if(a==='customer')return X(T('customers: ','\u0627\u0644\u0639\u0645\u0644\u0627\u0621: ')+d+(rf?' \u00b7 '+nb(rf):''));
  if(a==='count'){const q=String(d||'').split('|');return X(T('recorded a stock count: ','\u0633\u062c\u0651\u0644 \u062c\u0631\u062f: ')+nb(q[0]||'0')+T(' items, ',' \u0635\u0646\u0641\u060c ')+nb(q[2]||'0')+T(' differences',' \u0641\u0631\u0648\u0642'))}
- if(a==='record'||a==='expense'||a==='hr'||a==='supplier')return X(T('recorded: ','\u0633\u062c\u0651\u0644: ')+d);
+ if(a==='record'||a==='expense'||a==='hr'||a==='supplier'){
+  let s2=String(d||''),vv=T('recorded ','\u0633\u062c\u0651\u0644: '),kk='',tail='';
+  const mm=s2.match(/^(Added|Edited|Deleted)\s+([A-Za-z]+)\s*:?\s*(.*)$/);
+  if(mm){vv=mm[1]==='Added'?T('recorded ','\u0633\u062c\u0651\u0644: '):mm[1]==='Edited'?T('edited ','\u0639\u062f\u0651\u0644 '):T('deleted ','\u062d\u0630\u0641 ');
+   const K={attendance:T('attendance','\u062d\u0636\u0648\u0631'),close:T('day close','\u062a\u0642\u0641\u064a\u0644 \u0627\u0644\u064a\u0648\u0645'),expense:T('an expense','\u0645\u0635\u0631\u0648\u0641'),employee:T('an employee','\u0645\u0648\u0638\u0641'),supplier:T('a supplier','\u0645\u0648\u0631\u062f'),purchase:T('a purchase','\u0634\u0631\u0627\u0621'),invoice:T('an invoice','\u0641\u0627\u062a\u0648\u0631\u0629'),stockmove:T('a stock movement','\u062d\u0631\u0643\u0629 \u0645\u062e\u0632\u0648\u0646'),ret:T('a return','\u0645\u0631\u062a\u062c\u0639'),count:T('a stock count','\u062c\u0631\u062f')};
+   const kn=String(mm[2]||'').toLowerCase();
+   kk=K[kn]||mm[2];tail=mm[3]||'';
+   if(kn==='close'&&mm[1]==='Added'){vv=T('closed the day ','\u0639\u0645\u0644 \u062a\u0642\u0641\u064a\u0644 \u0627\u0644\u064a\u0648\u0645 ');kk=''}}
+  else tail=s2;
+  tail=tail.replace(/\bamount\b/gi,T('amount','\u0627\u0644\u0645\u0628\u0644\u063a')).replace(/\bprice\b/gi,T('price','\u0633\u0639\u0631 \u0627\u0644\u0628\u064a\u0639')).replace(/\btotal\b/gi,T('total','\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a')).replace(/\bcost\b/gi,T('cost','\u0633\u0639\u0631 \u0627\u0644\u062a\u0643\u0644\u0641\u0629')).replace(/\bsalary\b/gi,T('salary','\u0627\u0644\u0631\u0627\u062a\u0628'));
+  return X(vv+kk+(tail?T(' : ',' : ')+tail:''))
+ }
  if(a==='settings')return X(T('changed the settings','\u0639\u062f\u0651\u0644 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a'));
- if(a==='promo')return X(T('promo code ','\u0643\u0648\u062f \u062e\u0635\u0645 ')+nb(rf)+(/deleted/i.test(d)?T(' deleted','\u0643\u0648\u062f \u062e\u0635\u0645 _DEL'):''));
+ if(a==='promo')return X(T('promo code ','\u0643\u0648\u062f \u062e\u0635\u0645 ')+nb(String(rf).split(/\s+/)[0])+(/deleted/i.test(d)?T(' deleted',' \u0627\u062a\u062d\u0630\u0641'):''));
  if(a==='password')return X(T('changed his own password','\u063a\u064a\u0651\u0631 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0628\u062a\u0627\u0639\u062a\u0647'));
 return X(T('did an action','\u0639\u0645\u0644 \u0639\u0645\u0644\u064a\u0629'))};
 const audWho=r=>r.role==='owner'?'CEO':(r.name||r.person||String(r.email||'').replace('@farafero.local',''));
