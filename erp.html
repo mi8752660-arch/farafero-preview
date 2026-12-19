@@ -3067,7 +3067,81 @@ function tabStrip(k) {
     )
     .join("")}</div>`;
 }
+
+/* ---------- full supplier page (#/sup?id=...) ---------- */
+function supOpenId() {
+  var m = /[?&]id=([^&]+)/.exec(location.hash || "");
+  return m ? decodeURIComponent(m[1]) : "";
+}
+function supPage(s) {
+  var all = (S.R.purchase || []).filter(function (r) {
+    return String(r.data.supplierId) === String(s.id);
+  });
+  var act = all
+    .filter(function (r) { return r.data.status !== "cancelled"; })
+    .sort(function (a, b) {
+      return String(a.data.date || "").localeCompare(String(b.data.date || ""));
+    });
+  var tot = act.reduce(function (a, r) { return a + poTotal(r); }, 0);
+  var paid = act.reduce(function (a, r) { return a + Math.min(N(r.data.paid), poTotal(r)); }, 0);
+  var due = act.reduce(function (a, r) { return a + poDue(r); }, 0);
+  var ev = [];
+  act.forEach(function (r) {
+    var d = String(r.data.date || "").slice(0, 10);
+    var pays = r.data.payments || [];
+    var sum = pays.reduce(function (a, x) { return a + N(x.amount); }, 0);
+    var old = Math.max(0, N(r.data.paid) - sum);
+    ev.push({ d: d, po: r, amt: poTotal(r), lab: poLabel(r), pay: 0 });
+    if (old > 0)
+      ev.push({ d: d, po: r, amt: -old, lab: poLabel(r) + " \u00b7 " + T("earlier payments", "\u062f\u0641\u0639\u0627\u062a \u0633\u0627\u0628\u0642\u0629"), pay: 1 });
+    pays.forEach(function (x) {
+      ev.push({
+        d: String(x.date || d).slice(0, 10),
+        po: r,
+        amt: -N(x.amount),
+        lab: poLabel(r) + (x.note ? " \u00b7 " + esc(x.note) : ""),
+        pay: 1,
+      });
+    });
+  });
+  ev.sort(function (a, b) {
+    return String(a.d).localeCompare(String(b.d)) || a.pay - b.pay;
+  });
+  var bal = 0;
+  ev.forEach(function (e) { bal += e.amt; e.bal = bal; });
+  var rows = ev
+    .slice()
+    .reverse()
+    .map(function (e) {
+      return (
+        '<div class="row" data-suppo="' + esc(e.po.id) + '" style="cursor:pointer"><div class="g"><b>' +
+        (e.pay ? T("Payment", "\u062f\u0641\u0639\u0629") : T("Invoice", "\u0641\u0627\u062a\u0648\u0631\u0629")) +
+        ' <span dir="ltr">' + esc(e.lab) + '</span></b><small class="mut">' + esc(e.d) + "</small></div>" +
+        '<div style="text-align:end"><b class="' + (e.pay ? "ok" : "") + '">' +
+        '<span dir="ltr" style="unicode-bidi:isolate-override">' + (e.pay ? "-" : "+") + fm(Math.abs(e.amt)) + '</span></b><br><small class="mut">' +
+        T("balance", "\u0627\u0644\u0631\u0635\u064a\u062f") + " " + fm(e.bal) + "</small></div></div>"
+      );
+    })
+    .join("");
+  return (
+    '<a class="mut" href="#/sup" style="display:inline-block;margin:0 0 6px;font-size:14px;text-decoration:none">\u2039 ' + T("Back to suppliers", "\u0631\u062c\u0648\u0639 \u0644\u0644\u0645\u0648\u0631\u062f\u064a\u0646") + "</a>" +
+    "<h2>" + esc(s.data.name || "") + "</h2>" +
+    '<p class="sub">' + esc(s.data.phone || "") + (s.data.note ? " \u00b7 " + esc(s.data.note) : "") + "</p>" +
+    '<div class="bar"><button class="btn sm g2" data-supnew="' + esc(s.id) + '">' + T("+ Purchase order", "+ \u0623\u0645\u0631 \u0634\u0631\u0627\u0621") + "</button>" +
+    '<button class="btn sm g2" data-es="' + esc(s.id) + '">' + T("Edit", "\u062a\u0639\u062f\u064a\u0644") + "</button></div>" +
+    '<div class="card"><div class="row"><div class="g">' + T("Total purchases", "\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a") + " (" + fn(act.length) + ")</div><b>" + fm(tot) + "</b></div>" +
+    '<div class="row"><div class="g">' + T("Paid", "\u0627\u0644\u0645\u062f\u0641\u0648\u0639") + '</div><b class="ok">' + fm(paid) + "</b></div>" +
+    '<div class="tot"><span>' + T("Still owed", "\u0627\u0644\u0645\u0633\u062a\u062d\u0642") + '</span><span class="' + (due ? "bad" : "ok") + '">' + fm(due) + "</span></div></div>" +
+    '<h3 class="sect">' + T("Account activity", "\u062d\u0631\u0643\u0629 \u0627\u0644\u062d\u0633\u0627\u0628") + "</h3>" +
+    '<div class="card">' + (rows || '<div class="mut">' + T("No purchases yet", "\u0645\u0641\u064a\u0634 \u0645\u0634\u062a\u0631\u064a\u0627\u062a \u0644\u0633\u0647") + "</div>") + "</div>"
+  );
+}
 function supView() {
+  var oid = supOpenId();
+  if (oid) {
+    var one = (S.R.supplier || []).filter(function (x) { return String(x.id) === String(oid); })[0];
+    if (one) return supPage(one);
+  }
   const l = (S.R.supplier || []).slice().sort((a, b) =>
     String(a.data.name || "").localeCompare(String(b.data.name || "")),
   );
@@ -3090,7 +3164,7 @@ function supView() {
    l
      .map(
        (s) =>
-         `<div class="row"><div class="g"><b>${esc(s.data.name || "")}</b><small>${esc(s.data.phone || "")}${s.data.note ? " \u00b7 " + esc(s.data.note) : ""}${lastBuy(s.id) ? " \u00b7 " + T("last purchase", "\u0622\u062e\u0631 \u0634\u0631\u0627\u0621") + " " + esc(lastBuy(s.id)) : " \u00b7 " + T("no purchases yet", "\u0645\u0641\u064a\u0634 \u0645\u0634\u062a\u0631\u064a\u0627\u062a \u0644\u0633\u0647")}</small></div><div style="text-align:end"><b class="${due(s.id) > 0 ? "bad" : "mut"}">${fm(due(s.id))}</b><br><small class="mut">${T("still owed", "\u0645\u0633\u062a\u062d\u0642")}</small></div><button class="btn sm g2" data-sst="${esc(s.id)}">${T("Statement", "\u0643\u0634\u0641")}</button><button class="btn sm g2" data-es="${esc(s.id)}">${T("Edit", "\u062a\u0639\u062f\u064a\u0644")}</button></div>`,
+         `<div class="row"><div class="g"><b data-supopen="${esc(s.id)}" style="cursor:pointer">${esc(s.data.name || "")} \u203a</b><small>${esc(s.data.phone || "")}${s.data.note ? " \u00b7 " + esc(s.data.note) : ""}${lastBuy(s.id) ? " \u00b7 " + T("last purchase", "\u0622\u062e\u0631 \u0634\u0631\u0627\u0621") + " " + esc(lastBuy(s.id)) : " \u00b7 " + T("no purchases yet", "\u0645\u0641\u064a\u0634 \u0645\u0634\u062a\u0631\u064a\u0627\u062a \u0644\u0633\u0647")}</small></div><div style="text-align:end"><b class="${due(s.id) > 0 ? "bad" : "mut"}">${fm(due(s.id))}</b><br><small class="mut">${T("still owed", "\u0645\u0633\u062a\u062d\u0642")}</small></div><button class="btn sm g2" data-sst="${esc(s.id)}">${T("Statement", "\u0643\u0634\u0641")}</button><button class="btn sm g2" data-es="${esc(s.id)}">${T("Edit", "\u062a\u0639\u062f\u064a\u0644")}</button></div>`,
      )
      .join("") ||
    `<div class="mut">${T("No suppliers yet. Tap \u00ab+ Supplier\u00bb.", "\u0645\u0641\u064a\u0634 \u0645\u0648\u0631\u062f\u064a\u0646 \u0644\u0633\u0647. \u0627\u0636\u063a\u0637 \u00ab+ \u0645\u0648\u0631\u062f\u00bb.")}</div>`
@@ -3137,6 +3211,30 @@ mergeInit();
           : T("Simple mode: the main screens only", "\u0648\u0636\u0639 \u0628\u0633\u064a\u0637: \u0627\u0644\u0634\u0627\u0634\u0627\u062a \u0627\u0644\u0623\u0633\u0627\u0633\u064a\u0629 \u0628\u0633"),
       );
     } catch (err) {}
+  });
+})();
+
+/* ---------- supplier page wiring ---------- */
+(function () {
+  if (window.__supPg) return;
+  window.__supPg = 1;
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("[data-supopen],[data-supnew],[data-suppo]") : null;
+    if (!t) return;
+    if (t.hasAttribute("data-supopen")) {
+      location.hash = "#/sup?id=" + encodeURIComponent(t.getAttribute("data-supopen"));
+      return;
+    }
+    if (t.hasAttribute("data-supnew")) {
+      var sid = t.getAttribute("data-supnew");
+      poModal();
+      setTimeout(function () {
+        var sel = document.getElementById("sp");
+        if (sel) sel.value = sid;
+      }, 40);
+      return;
+    }
+    if (t.hasAttribute("data-suppo")) poModal(t.getAttribute("data-suppo"));
   });
 })();
 
