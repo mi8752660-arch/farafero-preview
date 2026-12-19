@@ -3178,6 +3178,81 @@ function excelPick(){
  paint();
 }
 
+/* ---------- stock count: history, coverage and in-progress summary ---------- */
+let CNTAB='count';
+const xp=id=>(S.P||[]).find(x=>x.id===id)||{};
+const nbs=x=>'<span dir="ltr" style="direction:ltr;unicode-bidi:isolate-override">'+esc(String(x))+'</span>';
+const cntMoney=v=>'<span dir="ltr" style="direction:ltr;unicode-bidi:isolate-override">'+(v<0?'-':'')+esc(fn(Math.abs(v)))+'</span>'+T(' EGP',' \u062c.\u0645');
+const cntRecs=()=>(S.R.count||[]).slice().sort((a,b)=>String((b.data&&b.data.date)||b.created_at||'').localeCompare(String((a.data&&a.data.date)||a.created_at||'')));
+const cntLines=r=>(r&&r.data&&r.data.lines)||[];
+const cntDiffs=r=>cntLines(r).filter(x=>N(x.diff)!==0);
+const cntVal=r=>cntDiffs(r).reduce((s,x)=>s+N(x.diff)*N(xp(x.productId).cost),0);
+const cntWho=r=>{const b=r&&r.data&&r.data.by;return b?esc(b):T('not recorded','\u0645\u0634 \u0645\u0633\u062c\u0651\u0644')};
+const cntWhen=r=>String((r&&r.data&&r.data.date)||(r&&r.created_at)||'').slice(0,16);
+const cntN=r=>{const d=(r&&r.data)||{};return d.counted!=null?N(d.counted):cntLines(r).length};
+function cntTop(){
+ const L=cntRecs()[0],since=lymd(Date.now()-30*864e5),seen={};
+ cntRecs().forEach(r=>{const d=String((r.data&&r.data.date)||r.created_at||'').slice(0,10);if(d>=since)cntLines(r).forEach(x=>{if(x.productId)seen[x.productId]=1})});
+ const left=S.P.filter(p=>!seen[p.id]).length,v=L?cntVal(L):0;
+ return `<div class="grid kpis" style="grid-template-columns:1fr 1fr;margin-bottom:10px">
+ <div class="kpi"><small>${T('Last count','\u0622\u062e\u0631 \u062c\u0631\u062f')}</small><b>${L?nbs(cntWhen(L).slice(0,10)):'\u2014'}</b><small>${L?cntWho(L)+' \u00b7 '+nbs(fn(cntN(L)))+' '+T('items','\u0635\u0646\u0641')+' \u00b7 '+nbs(fn(cntDiffs(L).length))+' '+T('differences','\u0641\u0631\u0642')+(cntDiffs(L).length?' \u00b7 <span class="'+(v<0?'bad':'ok')+'">'+cntMoney(v)+'</span>':''):T('No count saved yet','\u0645\u0641\u064a\u0634 \u062c\u0631\u062f \u0645\u0633\u062c\u0651\u0644 \u0644\u0633\u0647')}</small></div>
+ <div class="kpi"><small>${T('Not counted in 30 days','\u0645\u0646 \u063a\u064a\u0631 \u062c\u0631\u062f \u0663\u0660 \u064a\u0648\u0645')}</small><b class="${left?'bad':''}">${nbs(fn(left))} ${T('items','\u0635\u0646\u0641')}</b><small>${T('out of','\u0645\u0646')} ${nbs(fn(S.P.length))}</small></div>
+ </div>`;
+}
+const cntTabs=()=>`<div class="bar" style="margin-bottom:10px"><button class="btn sm ${CNTAB==='count'?'':'g2'}" data-ctab="count">${T('Count','\u0627\u0644\u0639\u062f\u0651')}</button><button class="btn sm ${CNTAB==='hist'?'':'g2'}" data-ctab="hist">${T('Count history','\u0633\u062c\u0644 \u0627\u0644\u062c\u0631\u062f')}</button></div>`;
+function cntHist(){
+ const R=cntRecs();
+ if(!R.length)return `<div class="card"><div class="mut">${T('No counts saved yet. Apply a count and it shows up here.','\u0645\u0641\u064a\u0634 \u062c\u0631\u062f \u0645\u062d\u0641\u0648\u0638 \u0644\u0633\u0647. \u0627\u0639\u062a\u0645\u062f \u062c\u0631\u062f \u0648\u0647\u064a\u062a\u0633\u062c\u0644 \u0647\u0646\u0627.')}</div></div>`;
+ return `<div class="card">${R.map(r=>{const D=cntDiffs(r),up=D.filter(x=>N(x.diff)>0),dn=D.filter(x=>N(x.diff)<0),v=cntVal(r),old=r.data&&r.data.counted==null;
+  const upS=up.length?'<span class="ok">'+nbs('+'+fn(up.reduce((s,x)=>s+N(x.diff),0)))+'</span>':'';
+  const dnS=dn.length?'<span class="bad">'+nbs('-'+fn(Math.abs(dn.reduce((s,x)=>s+N(x.diff),0))))+'</span>':'';
+  const dif=upS&&dnS?upS+' / '+dnS:(upS||dnS);
+  return `<div class="row"><div class="g"><b>${nbs(cntWhen(r))}</b><small>${cntWho(r)} \u00b7 ${nbs(fn(cntN(r)))} ${T('items','\u0635\u0646\u0641')}${old?' \u00b7 '+T('differences only','\u0627\u0644\u0641\u0631\u0648\u0642 \u0628\u0633'):''}</small><small>${D.length?dif+' \u00b7 '+(v<0?'<span class="bad">':'<span class="ok">')+cntMoney(v)+'</span>':'<span class="mut">'+T('no differences','\u0645\u0641\u064a\u0634 \u0641\u0631\u0648\u0642')+'</span>'}</small></div><button class="btn sm g2" data-cdet="${esc(String(r.id))}">${T('Details','\u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644')}</button></div>`}).join('')}</div>`;
+}
+function cntDetail(id){
+ const r=(S.R.count||[]).find(x=>String(x.id)===String(id));if(!r)return;
+ const L=cntLines(r);
+ const m=modal(`<div class="mh"><b>${T('Count details','\u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u062c\u0631\u062f')} \u00b7 ${nbs(cntWhen(r))}</b><button class="x">\u00d7</button></div>
+ <p class="mut" style="margin:0 0 8px">${cntWho(r)} \u00b7 ${nbs(fn(cntN(r)))} ${T('items','\u0635\u0646\u0641')} \u00b7 ${nbs(fn(cntDiffs(r).length))} ${T('differences','\u0641\u0631\u0642')}</p>
+ <div class="tw"><table><tr><th>${T('Item','\u0627\u0644\u0635\u0646\u0641')}</th><th>${T('Expected','\u0627\u0644\u0645\u062a\u0648\u0642\u0639')}</th><th>${T('Counted','\u0627\u0644\u0645\u0639\u062f\u0648\u062f')}</th><th>${T('Difference','\u0627\u0644\u0641\u0631\u0642')}</th></tr>${L.map(x=>{const d=N(x.diff);return `<tr><td>${esc(x.code?x.code+' ':'')}${esc(x.name||'')}</td><td>${nbs(fn(x.system))}</td><td>${nbs(fn(x.counted))}</td><td class="${d>0?'ok':d<0?'bad':'mut'}">${nbs((d>0?'+':'')+fn(d))}</td></tr>`}).join('')}</table></div>`);
+ return m;
+}
+function cnt2(){
+ const head=`<h2>${T('Stock count','\u0627\u0644\u062c\u0631\u062f')}</h2>`+cntTop()+cntTabs();
+ if(CNTAB==='hist')return head+cntHist();
+ return head+`<input id="cq" autocomplete="off" placeholder="${T('Scan the barcode or search','\u0627\u0645\u0633\u062d \u0627\u0644\u0628\u0627\u0631\u0643\u0648\u062f \u0623\u0648 \u0627\u0628\u062d\u062b')}" style="font-size:16px;margin-bottom:10px">
+ <div class="bar" style="margin-bottom:8px"><button class="btn sm g2" data-cf="">${T('All','\u0627\u0644\u0643\u0644')}</button><button class="btn sm g2" data-cf="done">${T('Counted only','\u0627\u0644\u0644\u064a \u0627\u062a\u0639\u062f \u0628\u0633')}</button><button class="btn sm g2" data-cf="diff">${T('Differences only','\u0627\u0644\u0641\u0631\u0642 \u0628\u0633')}</button></div>
+ <div class="card" id="clist" style="padding:2px 14px"></div>
+ <div class="cntbar"><span id="csum" class="mut"></span><button class="btn" id="cok">${T('Apply the count','\u0627\u0639\u062a\u0645\u0627\u062f \u0627\u0644\u062c\u0631\u062f')}</button></div>`;
+}
+function cntLeft(){
+ const cs=$('#csum'),list=$('#clist');if(!cs||!list)return;
+ let n=0;$$('.crow',list).forEach(r=>{const i=r.querySelector('.cv');if(i&&i.value!=='')n++});
+ if(!n)return;
+ cs.insertAdjacentHTML('beforeend',' \u00b7 <span class="mut">'+nbs(fn(S.P.length-n))+' '+T('left to count','\u0645\u062a\u0628\u0642\u064a')+'</span>');
+}
+const _afterCnt0=AFTER.cnt;
+AFTER.cnt=()=>{
+ $$('[data-ctab]').forEach(b=>b.onclick=()=>{CNTAB=b.dataset.ctab;render()});
+ if(CNTAB==='hist'){$$('[data-cdet]').forEach(b=>b.onclick=()=>cntDetail(b.dataset.cdet));return}
+ _afterCnt0();
+ const list=$('#clist');if(!list)return;
+ $$('.cv',list).forEach(i=>{const h=i.oninput;i.oninput=()=>{h&&h();cntLeft()}});
+ cntLeft();
+ const cok=$('#cok');
+ if(cok)cok.onclick=()=>run(async()=>{
+  const all=[],ch=[];
+  $$('.crow',list).forEach(r=>{const i=r.querySelector('.cv');if(!i||i.value==='')return;const p=S.P.find(x=>x.id===i.dataset.p);if(!p)return;const c=parseInt(i.value,10);if(isNaN(c)||c<0)throw new Error(T('Whole numbers only','\u0623\u0631\u0642\u0627\u0645 \u0635\u062d\u064a\u062d\u0629 \u0628\u0633'));const d=c-p.stock;all.push({productId:p.id,code:p.code,name:p.name,system:p.stock,counted:c,diff:d});if(d)ch.push({p:p,d:d,c:c})});
+  if(!all.length)throw new Error(T('Count at least one item first','\u0639\u062f\u0651 \u0635\u0646\u0641 \u0648\u0627\u062d\u062f \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644 \u0627\u0644\u0623\u0648\u0644'));
+  const msg=ch.length?T('Save the count and adjust X items in stock?','\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062c\u0631\u062f \u0648\u062a\u0639\u062f\u064a\u0644 X \u0635\u0646\u0641 \u0641\u064a \u0627\u0644\u0645\u062e\u0632\u0648\u0646\u061f').replace('X',ch.length):T('No differences. Save this count in the history without changing stock?','\u0645\u0641\u064a\u0634 \u0641\u0631\u0648\u0642. \u0623\u0633\u062c\u0651\u0644 \u0627\u0644\u062c\u0631\u062f \u0641\u064a \u0627\u0644\u0633\u062c\u0644 \u0645\u0646 \u063a\u064a\u0631 \u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0645\u062e\u0632\u0648\u0646\u061f');
+  if(!confirm(msg))return;
+  for(const x of ch)await Q.adjust(x.p.id,x.d,T('Stock count','\u062c\u0631\u062f'));
+  await Q.add('count',{date:nowStr(),by:S.me||'',role:S.role||'',total:S.P.length,counted:all.length,lines:all});
+  CNTS={};CNTF='';await load();toast(T('Count saved','\u062a\u0645 \u062d\u0641\u0638 \u0627\u0644\u062c\u0631\u062f'));
+ },T('Count saved','\u062a\u0645 \u062d\u0641\u0638 \u0627\u0644\u062c\u0631\u062f'));
+};
+VIEWS.cnt=cnt2;
+
 
 function tplField(s){
  return `<div class="fg"><label for="s_owat">${T('WhatsApp order message','\u0631\u0633\u0627\u0644\u0629 \u0648\u0627\u062a\u0633\u0627\u0628 \u0627\u0644\u0637\u0644\u0628')}</label><textarea id="s_owat" rows="6" style="min-height:150px;line-height:1.9">${esc(String(s.orderMsgTpl||'').trim()||defOrdMsg())}</textarea><small class="hint">${T('Used by the WhatsApp button on every order. These words are replaced: {customer} {store} {no} {items} {total} {status} {date}','\u0628\u064a\u0633\u062a\u062e\u062f\u0645\u0647\u0627 \u0632\u0631\u0627\u0631 \u0648\u0627\u062a\u0633\u0627\u0628 \u0641\u064a \u0643\u0644 \u0623\u0648\u0631\u062f\u0631. \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u062f\u064a \u0628\u062a\u062a\u0628\u062f\u0644: {customer} {store} {no} {items} {total} {status} {date}')}</small></div>`;
