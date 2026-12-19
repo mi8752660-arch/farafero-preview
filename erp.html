@@ -1461,10 +1461,14 @@ function gsearch(v){const box=$('#gsr');if(!box)return;v=v.trim().toLowerCase();
  $$('[data-so]',box).forEach(e=>e.onclick=()=>{box.classList.remove('on');ordModal(e.dataset.so)});$$('[data-sp]',box).forEach(e=>e.onclick=()=>{box.classList.remove('on');prodModal(e.dataset.sp)});$$('[data-sc]',box).forEach(e=>e.onclick=()=>{box.classList.remove('on');route='cust';filt={q:e.dataset.sc};location.hash='#/cust'+(S.demo?'?demo':'');render()})}
 function render(){const root=$('#root');if(!S.ready)return;
  const cur=visApps().find(a=>a[0]===route)||visApps()[0],nw=S.O.filter(o=>o.status==='\u062c\u062f\u064a\u062f').length,lo=S.P.filter(p=>p.stock<=S.low).length,badge={sales:nw,inv:lo};
- const nav=visApps().map(a=>`<a class="ni ${route===a[0]?'on':''}" data-go="${a[0]}">${ic(a[3],19)}<span>${T(a[1],a[2])}</span>${badge[a[0]]?`<span class="b">${badge[a[0]]}</span>`:''}</a>`).join('');
+ const NGRP=[[['today','pos','sales','invo','ret'],'البيع','Selling'],[['inv','buy','cnt','alr'],'المخزون','Stock'],[['tre','acc','ledg','close','rep'],'الحسابات','Accounts'],[['prod','cust','hr','promo','vars','revs','team','aud','set'],'الإدارة','Admin']];
+ const nva=a=>`<a class="ni ${route===a[0]?'on':''}" data-go="${a[0]}">${ic(a[3],19)}<span>${T(a[1],a[2])}</span>${badge[a[0]]?`<span class="b">${badge[a[0]]}</span>`:''}</a>`;
+ const navSeen={};
+ const navHome=(visApps().filter(a=>a[0]==='dash').map(nva).join(''));
+ const nav=navHome+NGRP.map(g=>{const items=visApps().filter(a=>g[0].indexOf(a[0])>=0);if(!items.length)return '';items.forEach(a=>navSeen[a[0]]=1);return `<div class="ngh">${T(g[2],g[1])}</div>`+items.map(nva).join('')}).join('')+(()=>{const rest=visApps().filter(a=>!navSeen[a[0]]&&a[0]!=='dash');return rest.length?`<div class="ngh">${T('More','المزيد')}</div>`+rest.map(nva).join(''):''})();
  const bn=(S.role==='staff'?visApps().slice(0,4).map(a=>a[0]):['dash','pos','sales','inv']).map(k=>{const a=APPS.find(x=>x[0]===k);return `<a data-go="${k}" class="${route===k?'on':''}">${ic(a[3],21)}<span>${T(a[1],a[2])}</span></a>`}).join('')+`<a id="mo">${ic('more',21)}<span>${T('More','\u0627\u0644\u0645\u0632\u064a\u062f')}</span></a>`;
  const th=document.documentElement.dataset.theme==='light';
- root.innerHTML=`<div class="shell"><aside class="side" id="side"><div class="brand" data-go="dash"><i>${esc(BRAND().charAt(0).toUpperCase())}</i>${esc(BRAND())}</div>${S.demo?'':`<button class="btn sm g2" id="lo2" style="margin:2px 14px 10px;width:calc(100% - 28px);display:flex;gap:8px;align-items:center;justify-content:center">${ic('out',17)}<span>${T('Logout','\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062e\u0631\u0648\u062c')}</span></button>`}<nav>${nav}</nav><div class="sf">${S.role==='staff'?'':`<a class="ni" id="xla">${ic('xl',19)}<span>Excel</span></a>`}<a class="ni" href="/">${ic('store',19)}<span>${T('View store','\u0639\u0631\u0636 \u0627\u0644\u0645\u062a\u062c\u0631')}</span></a>${S.demo?'':`<a class="ni" id="lo">${ic('out',19)}<span>${T('Log out','\u062e\u0631\u0648\u062c')}</span></a>`}</div></aside><div class="scrim" id="scrim"></div>
+ root.innerHTML=`<div class="shell"><aside class="side" id="side"><div class="brand" data-go="dash"><i>${esc(BRAND().charAt(0).toUpperCase())}</i>${esc(BRAND())}</div><nav>${nav}</nav><div class="sf">${S.role==='staff'?'':`<a class="ni" id="xla">${ic('xl',19)}<span>Excel</span></a>`}<a class="ni" href="/">${ic('store',19)}<span>${T('View store','\u0639\u0631\u0636 \u0627\u0644\u0645\u062a\u062c\u0631')}</span></a>${S.demo?'':`<a class="ni" id="lo">${ic('out',19)}<span>${T('Log out','\u062e\u0631\u0648\u062c')}</span></a>`}</div></aside><div class="scrim" id="scrim"></div>
  <div class="content">${S.roleUnverified?`<div class="demo">${T('Could not verify your permissions, so access is limited. ','\u062a\u0639\u0630\u0631 \u0627\u0644\u062a\u062d\u0642\u0642 \u0645\u0646 \u0635\u0644\u0627\u062d\u064a\u0627\u062a\u0643\u060c \u0641\u0627\u0644\u0648\u0635\u0648\u0644 \u0645\u062d\u062f\u0648\u062f. ')}<a href="#" id="rr" style="text-decoration:underline;color:inherit">${T('Retry','\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629')}</a></div>`:''}${S.noTables?`<div class="demo">${T('Run the SQL file (erp.sql) in Supabase to enable suppliers, purchases, expenses and employees.','\u0634\u063a\u0651\u0644 \u0645\u0644\u0641 erp.sql \u0641\u064a Supabase \u0639\u0634\u0627\u0646 \u062a\u0641\u062a\u062d \u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0648\u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a \u0648\u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062a \u0648\u0627\u0644\u0645\u0648\u0638\u0641\u064a\u0646.')}</div>`:''}
  <header class="top"><button class="ib menu" id="mn">${ic('menu',20)}</button><h1>${T(cur[1],cur[2])}</h1><div class="sw">${ic('search',17)}<input id="gs" placeholder="${T('Search orders, products, customers   ( / )','\u0627\u0628\u062d\u062b \u0641\u064a \u0627\u0644\u0637\u0644\u0628\u0627\u062a \u0648\u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a \u0648\u0627\u0644\u0639\u0645\u0644\u0627\u0621   ( / )')}" autocomplete="off"><div class="sr" id="gsr"></div></div><span class="grow"></span><button class="ib" id="th" title="Theme">${ic(th?'moon':'sun',18)}</button><button class="ib" id="lg" title="Language">${ic('globe',18)}</button><button class="ib" id="kp" title="Password">${ic('lock',18)}</button><button class="ib" id="rf" title="Refresh">${ic('refresh',18)}</button></header>
  <main>${VIEWS[route]()}</main></div><nav class="bnav">${bn}</nav>`;
@@ -2756,6 +2760,15 @@ render = function () {
   document.head.appendChild(s);
 })();
 
+(function () {
+  if (document.getElementById("nghcss")) return;
+  var s = document.createElement("style");
+  s.id = "nghcss";
+  s.textContent =
+    ".ngh{font-size:10.5px;letter-spacing:.7px;color:var(--mut);opacity:.7;padding:13px 12px 3px;font-weight:700}";
+  document.head.appendChild(s);
+})();
+
 /* ---------- 7) product history timeline ---------- */
 
 function phBtn(id) {
@@ -2774,6 +2787,9 @@ function phEvents(p) {
         d.reason ||
         T("Stock movement (no reason recorded)", "\u062d\u0631\u0643\u0629 \u0645\u062e\u0632\u0648\u0646 \u0645\u0646 \u063a\u064a\u0631 \u0633\u0628\u0628 \u0645\u0633\u062c\u0651\u0644"),
       sub: T("Stock record", "\u0633\u062c\u0644 \u0627\u0644\u0645\u062e\u0632\u0648\u0646"),
+      ref: pid,
+      act: "stock",
+      iso: String(d.date || r.created_at || ""),
     });
   });
   (S.R.purchase || []).forEach((r) => {
@@ -2789,6 +2805,9 @@ function phEvents(p) {
           " \u00b7 " +
           poLabel(r) +
           (N(l.cost) ? " \u00b7 " + fm(l.cost) : ""),
+        ref: String(r.id),
+        act: "purchase",
+        iso: String(r.data.date || r.created_at || ""),
       });
     });
   });
@@ -2803,6 +2822,9 @@ function phEvents(p) {
           (o.id || T("order number missing", "\u0631\u0642\u0645 \u0627\u0644\u0637\u0644\u0628 \u0645\u0634 \u0645\u0648\u062c\u0648\u062f")) +
           " \u00b7 " +
           (o.customerName || ""),
+        ref: String(o.id || ""),
+        act: "order",
+        iso: String(o.createdAt || ""),
       });
     });
   });
@@ -2816,6 +2838,9 @@ function phEvents(p) {
           delta: -N(l.qty || l.quantity),
           title: T("Invoice sale", "\u0628\u064a\u0639 \u0628\u0641\u0627\u062a\u0648\u0631\u0629"),
           sub: (r.data.no || "") + " \u00b7 " + (r.data.customerName || ""),
+          ref: String(r.data.no || ""),
+          act: "invoice",
+          iso: String(r.data.date || r.created_at || ""),
         });
       });
     });
@@ -2829,10 +2854,50 @@ function phEvents(p) {
         delta: (inSide ? 1 : -1) * N(l.qty || l.quantity),
         title: T("Return", "\u0645\u0631\u062a\u062c\u0639"),
         sub: d.refNo || T("return number missing", "\u0631\u0642\u0645 \u0627\u0644\u0645\u0631\u062a\u062c\u0639 \u0645\u0634 \u0645\u0648\u062c\u0648\u062f"),
+        ref: String(r.id),
+        act: "ret",
+        iso: String(d.date || r.created_at || ""),
       });
     });
   });
   return ev.sort((a, b) => String(a.t).localeCompare(String(b.t)));
+}
+var _phAud = null,
+  _phAudT = 0;
+async function phAudLoad() {
+  if (_phAud && Date.now() - _phAudT < 60000) return _phAud;
+  try {
+    _phAud = (await RPC("admin_audit_list", { p_limit: 3000 })) || [];
+  } catch (e) {
+    _phAud = [];
+  }
+  _phAudT = Date.now();
+  return _phAud;
+}
+function phActor(x) {
+  if (!_phAud || !_phAud.length) return "";
+  const t = Date.parse(String(x.iso || x.t).replace(" ", "T"));
+  const acts =
+    x.act === "order"
+      ? ["stock", "order_status", "order"]
+      : x.act === "ret"
+        ? ["stock", "order"]
+        : [x.act];
+  let best = null,
+    bd = 1e15;
+  _phAud.forEach((r) => {
+    if (!r || acts.indexOf(String(r.action)) < 0) return;
+    if (String(r.ref || "") !== String(x.ref || "")) return;
+    const rt = Date.parse(String(r.at || ""));
+    if (isNaN(rt) || isNaN(t)) return;
+    const d = Math.abs(rt - t);
+    if (d < bd) {
+      bd = d;
+      best = r;
+    }
+  });
+  if (best && bd <= 12 * 60000) return String(best.person || "").trim();
+  return "";
 }
 function phView() {
   const p = S.P.find((x) => String(x.id) === String(_phId || (filt && filt.ph) || ""));
@@ -2865,7 +2930,7 @@ function phView() {
       rows.push(`<div class="phm">${esc(mTxt)}</div>`);
     }
     rows.push(
-      `<div class="phr"><div class="phd">${esc(String(x.t).slice(5) || "\u2014")}</div><div class="g"><b>${esc(x.title)}</b><small>${esc(x.sub || "")}</small></div><b class="${x.delta >= 0 ? "ok" : "bad"}">${x.delta > 0 ? "+" : ""}${fn(x.delta)}</b><span class="phb">${fn(bal)}</span></div>`,
+      `<div class="phr"><div class="phd">${esc(String(x.t).slice(5) || "\u2014")}<small class="pha">${esc(phActor(x) || T("not recorded", "\u0645\u0634 \u0645\u0633\u062c\u0651\u0644"))}</small></div><div class="g"><b>${esc(x.title)}</b><small>${esc(x.sub || "")}</small></div><b class="${x.delta >= 0 ? "ok" : "bad"}">${x.delta > 0 ? "+" : ""}${fn(x.delta)}</b><span class="phb">${fn(bal)}</span></div>`,
     );
   });
   if (!ev.length)
@@ -2878,8 +2943,11 @@ function phView() {
  <div class="card"><h3>${T("Timeline", "\u0627\u0644\u062d\u0631\u0643\u0629 \u064a\u0648\u0645 \u0628\u064a\u0648\u0645")}</h3><div style="font-size:12px;margin-bottom:8px" class="mut">${T("buy", "\u0634\u0631\u0627\u0621")} ${fm(p.cost)} \u00b7 ${T("sell", "\u0628\u064a\u0639")} ${fm(p.price)} \u00b7 ${T("price changes are not recorded in the system", "\u062a\u063a\u064a\u064a\u0631\u0627\u062a \u0627\u0644\u0633\u0639\u0631 \u0645\u0634 \u0645\u062a\u0633\u062c\u0651\u0644\u0629 \u0641\u064a \u0627\u0644\u0646\u0638\u0627\u0645")}</div><div id="pht">${rows.join("")}</div></div>`;
 }
 var _phId = "";
-function phOpen(id) {
+async function phOpen(id) {
   _phId = id;
+  try {
+    await phAudLoad();
+  } catch (e) {}
   const h = "#/ph" + (S.demo ? "?demo" : "");
   if (location.hash === h) {
     route = "ph";
@@ -2901,7 +2969,7 @@ function phInit() {
     const s = document.createElement("style");
     s.id = "phcss";
     s.textContent =
-      "#pht .phm{font-size:12px;font-weight:700;color:var(--gold);opacity:.85;padding:10px 2px 4px;border-bottom:1px solid var(--line)}#pht .phr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}#pht .phd{width:82px;flex:none;font-size:11.5px;color:var(--mut);direction:ltr;text-align:start}#pht .g{flex:1;min-width:0}#pht .g b{display:block;font-size:13.5px}#pht .g small{color:var(--mut);font-size:11.5px}#pht .phb{width:54px;flex:none;text-align:end;font-size:12px;color:var(--mut)}";
+      "#pht .phm{font-size:12px;font-weight:700;color:var(--gold);opacity:.85;padding:10px 2px 4px;border-bottom:1px solid var(--line)}#pht .phr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}#pht .phd{width:96px;flex:none;font-size:11.5px;color:var(--mut);direction:ltr;text-align:start}#pht .g{flex:1;min-width:0}#pht .g b{display:block;font-size:13.5px}#pht .g small{color:var(--mut);font-size:11.5px}#pht .pha{display:block;font-size:10.5px;color:var(--gold);opacity:.75;margin-top:2px}#pht .phb{width:54px;flex:none;text-align:end;font-size:12px;color:var(--mut)}";
     document.head.appendChild(s);
   }
 }
