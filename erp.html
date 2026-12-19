@@ -2557,7 +2557,18 @@ async function bkDaily(manual) {
       toast(T("Backup saved on the server", "\u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u062a\u062d\u0641\u0638\u062a \u0639\u0644\u0649 \u0627\u0644\u0633\u064a\u0631\u0641\u0631"));
     bkList();
   } catch (e) {
-    if (manual) toast(String((e && e.message) || e), 1);
+    const msg = String((e && e.message) || e);
+    if (manual) {
+      if (/check constraint|kind_check/i.test(msg))
+        toast(
+          T(
+            "The server refuses the backup type until one SQL line is run in Supabase (sent to you). Until then use \"Download a backup\".",
+            "\u0627\u0644\u0633\u064a\u0631\u0641\u0631 \u0628\u064a\u0631\u0641\u0636 \u0646\u0648\u0639 \u0627\u0644\u0646\u0633\u062e\u0629 \u0644\u062d\u062f \u0645\u0627 \u062a\u062a\u0634\u063a\u0651\u0644 \u0633\u0637\u0631 SQL \u0645\u0631\u0629 \u0648\u0627\u062d\u062f\u0629 \u0641\u064a Supabase (\u0628\u0639\u062a\u0647\u0648\u0644\u0643). \u0644\u062d\u062f \u0633\u0627\u0639\u062a\u0647\u0627 \u0627\u0633\u062a\u062e\u062f\u0645 \u00ab\u0646\u0632\u0651\u0644 \u0646\u0633\u062e\u0629\u00bb.",
+          ),
+          1,
+        );
+      else toast(msg, 1);
+    }
   }
 }
 async function bkList() {
@@ -3467,12 +3478,13 @@ function catMenu() {
   }
   f.title = T("Filter by category", "\u062a\u0635\u0641\u064a\u0629 \u0628\u0627\u0644\u0642\u0633\u0645");
   f.setAttribute("aria-label", f.title);
+  const showLbl = !!label || window.innerWidth >= 900;
   f.innerHTML =
     ic("list", 16) +
-    '<span class="cmf-lbl">' +
-    esc(label || T("All categories", "\u0643\u0644 \u0627\u0644\u0623\u0642\u0633\u0627\u0645")) +
-    "</span>";
-  f.style.width = f.style.minWidth = "auto";
+    (showLbl
+      ? '<span class="cmf-lbl">' + esc(label || T("All categories", "\u0643\u0644 \u0627\u0644\u0623\u0642\u0633\u0627\u0645")) + "</span>"
+      : "");
+  f.style.width = f.style.minWidth = showLbl ? "auto" : "44px";
   f.style.outline = filt.c ? "2px solid var(--gold,#d4af5a)" : "";
 }
 function openCatMenu(anchor, b) {
@@ -3641,6 +3653,23 @@ if (!window._sbNavOn) {
     true,
   );
 }
+
+/* sidebar geometry, stated explicitly for each width so a stale state can never leave the
+   drawer peeking over the page on a phone */
+(function sbCss() {
+  if (document.getElementById("sbcss")) return;
+  const st = document.createElement("style");
+  st.id = "sbcss";
+  st.textContent =
+    "@media (max-width:899px){" +
+    ".side{position:fixed!important;top:0;bottom:0;inset-inline-start:0;z-index:70;width:240px;height:100vh;transform:translateX(105%)!important;visibility:hidden;transition:transform .25s,visibility .25s}" +
+    ".side.open{transform:none!important;visibility:visible}" +
+    "}" +
+    "@media (min-width:900px){" +
+    ".side{position:sticky!important;transform:none!important;visibility:visible!important;top:0;height:100vh}" +
+    "}";
+  document.head.appendChild(st);
+})();
 
 
 function tplField(s){
