@@ -4014,19 +4014,49 @@ function lockProdModal() {
 /* ---------- per-admin capabilities, set from \u0627\u0644\u0645\u0634\u0631\u0641\u064a\u0646 ---------- */
 function CAPS() {
   return [
-    ["price", "Edit product prices", "\u062a\u0639\u062f\u064a\u0644 \u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a"],
-    ["cost", "Edit purchase cost", "\u062a\u0639\u062f\u064a\u0644 \u0633\u0639\u0631 \u0627\u0644\u0634\u0631\u0627\u0621"],
-    ["qty", "Edit quantities and stock counts", "\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0643\u0645\u064a\u0627\u062a \u0648\u0627\u0644\u062c\u0631\u062f"],
-    ["del", "Delete anything", "\u0627\u0644\u062d\u0630\u0641"],
-    ["add", "Add a new product", "\u0625\u0636\u0627\u0641\u0629 \u0645\u0646\u062a\u062c \u062c\u062f\u064a\u062f"],
-    ["disc", "Manual discount at the cashier", "\u062e\u0635\u0645 \u064a\u062f\u0648\u064a \u0641\u064a \u0627\u0644\u0643\u0627\u0634\u064a\u0631"],
-    ["sellprice", "Change an item price while selling", "\u062a\u0639\u062f\u064a\u0644 \u0633\u0639\u0631 \u0627\u0644\u0635\u0646\u0641 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639"],
+    ["price", "Prices", "\u0627\u0644\u0623\u0633\u0639\u0627\u0631"],
+    ["cost", "Cost", "\u0627\u0644\u062a\u0643\u0644\u0641\u0629"],
+    ["qty", "Quantities", "\u0627\u0644\u0643\u0645\u064a\u0627\u062a"],
+    ["del", "Delete", "\u0627\u0644\u062d\u0630\u0641"],
+    ["add", "Add an item", "\u0627\u0644\u0625\u0636\u0627\u0641\u0629"],
+    ["disc", "Discount", "\u0627\u0644\u062e\u0635\u0645"],
+    ["sellprice", "Selling price", "\u0633\u0639\u0631 \u0627\u0644\u0628\u064a\u0639"],
   ];
 }
 function CAPKEYS() {
   return CAPS().map(function (c) {
     return c[0];
   });
+}
+function permStyles() {
+  if (document.getElementById("pmcss")) return;
+  var st = document.createElement("style");
+  st.id = "pmcss";
+  st.textContent =
+    ".pmg{margin:16px 0 4px;font-size:12.5px;font-weight:800;color:#c9a24a;letter-spacing:.6px}" +
+    ".pmg:after{content:'';display:block;height:1px;background:#2b2b2b;margin-top:8px}" +
+    ".pmr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid #1f1f1f}" +
+    ".pmr:last-child{border-bottom:0}" +
+    ".pmr span{font-size:14.5px;color:#eaeaea}" +
+    ".pmr input{appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:999px;background:#2c2c2c;position:relative;flex:0 0 auto;margin:0;cursor:pointer;transition:background .15s}" +
+    ".pmr input:after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#8a8a8a;transition:all .15s}" +
+    ".pmr input:checked{background:#c9a24a}" +
+    ".pmr input:checked:after{inset-inline-start:23px;background:#111}" +
+    ".pmcount{font-size:12.5px;color:#8b8b8b;margin:2px 0 0}";
+  document.head.appendChild(st);
+}
+function permRow2(kind, key, label, on) {
+  return (
+    '<label class="pmr"><span>' +
+    esc(label) +
+    '</span><input type="checkbox" ' +
+    (kind === "s" ? "data-pk" : "data-ck") +
+    '="' +
+    esc(key) +
+    '" ' +
+    (on ? "checked" : "") +
+    "></label>"
+  );
 }
 function capBoxes(sel) {
   sel = Array.isArray(sel) ? sel : [];
@@ -4072,31 +4102,48 @@ function capGet(root) {
       var w = permRow(ph);
       var curS = w && Array.isArray(w.data.sections) ? w.data.sections.filter(function (k) { return STAFF_OK.indexOf(k) >= 0; }) : STAFF.filter(function (k) { return STAFF_OK.indexOf(k) >= 0; });
       var curC = w && Array.isArray(w.data.caps) ? w.data.caps : [];
+      permStyles();
+      var secRows = PERMK()
+        .map(function (a) {
+          return permRow2("s", a[0], T(a[1], a[2]), curS.indexOf(a[0]) >= 0);
+        })
+        .join("");
+      var capRows = CAPS()
+        .map(function (c) {
+          return permRow2("c", c[0], T(c[1], c[2]), curC.indexOf(c[0]) >= 0);
+        })
+        .join("");
       var m = modal(
         '<div class="mh"><b>' +
-          T("What this supervisor can do", "\u0627\u0644\u0645\u0634\u0631\u0641 \u062f\u0647 \u064a\u0642\u062f\u0631 \u064a\u0639\u0645\u0644 \u0625\u064a\u0647") +
-          ' <span dir="ltr">' +
-          esc(ph) +
-          '</span></b><button class="x">\u00d7</button></div>' +
-          '<p class="mut">' +
-          T("Sections he can open", "\u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u0627\u0644\u0644\u064a \u064a\u0641\u062a\u062d\u0647\u0627") +
-          "</p>" +
+          T("Supervisor permissions", "\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0627\u0644\u0645\u0634\u0631\u0641") +
+          '</b><button class="x">\u00d7</button></div>' +
+          '<div class="pmcount" id="pmcount"></div>' +
+          '<div class="pmg">' +
+          T("Sections", "\u0627\u0644\u0623\u0642\u0633\u0627\u0645") +
+          "</div>" +
           '<div id="pmb">' +
-          permBoxes(curS) +
+          secRows +
           "</div>" +
-          '<h3 class="sect" style="margin-top:14px">' +
-          T("What he is allowed to do", "\u0627\u0644\u062d\u0627\u062c\u0627\u062a \u0627\u0644\u0645\u0633\u0645\u0648\u062d \u064a\u0639\u0645\u0644\u0647\u0627") +
-          "</h3>" +
-          '<p class="mut" style="margin:0 0 4px">' +
-          T("Everything here is off until you tick it. The CEO and a full admin always have all of it.", "\u0643\u0644 \u062d\u0627\u062c\u0629 \u0647\u0646\u0627 \u0645\u0642\u0641\u0648\u0644\u0629 \u0644\u062d\u062f \u0645\u0627 \u062a\u0639\u0644\u0645 \u0639\u0644\u064a\u0647\u0627. \u0627\u0644\u0640 CEO \u0648\u0627\u0644\u0623\u062f\u0645\u0646 \u0627\u0644\u0643\u0627\u0645\u0644 \u0639\u0646\u062f\u0647\u0645 \u0627\u0644\u0643\u0644 \u062f\u0627\u064a\u0645\u064b\u0627.") +
-          "</p>" +
+          '<div class="pmg">' +
+          T("Allowed actions", "\u0627\u0644\u0635\u0644\u0627\u062d\u064a\u0627\u062a") +
+          "</div>" +
           '<div id="pmc">' +
-          capBoxes(curC) +
+          capRows +
           "</div>" +
-          '<button class="btn" id="pms" style="width:100%;justify-content:center;box-sizing:border-box;margin-top:14px">' +
+          '<button class="btn" id="pms" style="width:100%;justify-content:center;box-sizing:border-box;margin-top:16px">' +
           T("Save", "\u062d\u0641\u0638") +
           "</button>",
       );
+      var cnt = function () {
+        var n = m.querySelectorAll("[data-pk]:checked,[data-ck]:checked").length;
+        var all = m.querySelectorAll("[data-pk],[data-ck]").length;
+        var el = m.querySelector("#pmcount");
+        if (el) el.textContent = T("Open: " + n + " of " + all, "\u0645\u0641\u062a\u0648\u062d " + n + " \u0645\u0646 " + all);
+      };
+      Array.prototype.forEach.call(m.querySelectorAll("[data-pk],[data-ck]"), function (x) {
+        x.onchange = cnt;
+      });
+      cnt();
       var rowEl = b.closest(".row");
       var nmEl = rowEl ? rowEl.querySelector("small") : null;
       var nm = nmEl ? String(nmEl.textContent || "").trim() : "";
@@ -4174,39 +4221,43 @@ function capGet(root) {
       location.reload();
     }, 12000);
   }
-  function notApproved() {
-    if (DEAD) return;
-    DEAD = 1;
+  async function userExists() {
+    // 0 = yes, 1 = explicitly gone, 2 = unknown (network, 5xx, timeout)
     try {
-      sessionStorage.setItem("erpnotapproved", "1");
-      localStorage.removeItem(SK);
-    } catch (e) {}
-    location.reload();
+      await A("/auth/v1/user");
+      return 0;
+    } catch (e) {
+      var st = e && e.status;
+      if (st !== 401 && st !== 403) return 2;
+      try {
+        await tok(true);
+      } catch (e2) {}
+      try {
+        await A("/auth/v1/user");
+        return 0;
+      } catch (e3) {
+        var st3 = e3 && e3.status;
+        return st3 === 401 || st3 === 403 ? 1 : 2;
+      }
+    }
   }
+  var STRIKES = 0;
   async function alive() {
     if (DEAD) return;
     if (typeof S === "undefined" || S.demo) return;
-    if (!sess()) {
-      die();
+    if (!S.ready) return;
+    if (!sess()) return;
+    var r = await userExists();
+    if (r === 0) {
+      STRIKES = 0;
       return;
     }
-    var r;
-    try {
-      r = await RPC("admin_role", {});
-    } catch (e) {
-      var m = String((e && e.message) || e);
-      if (e && (e.status === 401 || e.status === 403)) die();
-      else if (/jwt|token|unauthor|user.*not.*found|invalid.*claim/i.test(m)) die();
-      return;
-    }
-    var v = String(r == null ? "" : r).trim().toLowerCase();
-    if (!v || v === "none" || v === "null") {
-      if (S.rawRole || HADROLE) die();
-      else notApproved();
-    } else HADROLE = 1;
+    if (r !== 1) return;
+    STRIKES++;
+    if (STRIKES >= 2) die();
   }
-  setTimeout(alive, 6000);
-  setTimeout(alive, 25000);
+  setTimeout(alive, 12000);
+  setTimeout(alive, 20000);
   setInterval(alive, 60000);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) alive();
@@ -4277,38 +4328,7 @@ function capGet(root) {
   }
 
   function gateAfterSignIn() {
-    var box = document.querySelector("#root .login");
-    var go = box && box.querySelector("#go");
-    if (!go || go.getAttribute("data-gated") === "1") return;
-    go.setAttribute("data-gated", "1");
-    var orig = go.onclick;
-    go.onclick = function () {
-      if (orig) orig.apply(this, arguments);
-      var tries = 0;
-      var t = setInterval(async function () {
-        tries++;
-        var s = null;
-        try {
-          s = JSON.parse(localStorage.getItem(SK) || "null");
-        } catch (e) {}
-        if (s && s.access_token) {
-          clearInterval(t);
-          var role = "";
-          try {
-            role = String((await RPC("admin_role", {})) || "").trim().toLowerCase();
-          } catch (e) {
-            return;
-          }
-          if (!role || role === "none") {
-            try {
-              sessionStorage.setItem("erpnotapproved", "1");
-              localStorage.removeItem(SK);
-            } catch (e) {}
-            location.reload();
-          }
-        } else if (tries > 50) clearInterval(t);
-      }, 300);
-    };
+    // intentionally does nothing: an empty role right after sign-in is not proof of anything
   }
 
   var _lv = loginView;
@@ -4328,6 +4348,224 @@ function capGet(root) {
     setTimeout(styleLogin, 60);
   });
   setTimeout(styleLogin, 1200);
+})();
+
+/* ---------- quiet, readable \u0627\u0644\u0645\u0634\u0631\u0641\u064a\u0646 rows ---------- */
+(function () {
+  if (window.__tmIn) return;
+  window.__tmIn = 1;
+
+  var st = document.createElement("style");
+  st.textContent =
+    "#tm .row{align-items:flex-start;gap:10px;padding:12px 0}" +
+    "#tm .g{min-width:0;flex:1 1 auto}" +
+    "#tm .tmname{font-size:15.5px;font-weight:800;color:#fff;line-height:1.35;margin:0 0 3px;word-break:break-word}" +
+    "#tm .tmsub{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:#9a9a9a}" +
+    "#tm .tmph{direction:ltr;unicode-bidi:isolate;letter-spacing:.2px}" +
+    "#tm .tmchip{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;line-height:1.5}" +
+    "#tm .tmchip.full{background:rgba(201,162,74,.16);color:#e8c36a;border:1px solid rgba(201,162,74,.5)}" +
+    "#tm .tmchip.part{background:rgba(255,255,255,.06);color:#bdbdbd;border:1px solid #333}" +
+    "#tm .tmchip.wait{background:rgba(240,184,74,.12);color:#f0b84a;border:1px solid rgba(240,184,74,.4)}" +
+    "#tm .tmopen{font-size:12px;color:#8b8b8b;margin:4px 0 0}" +
+    "#tm .row>button.btn{flex:0 0 auto;align-self:center;white-space:nowrap}" +
+    "#tm .row>button.btn.red{opacity:.65}";
+  document.head.appendChild(st);
+
+  function roleOf(txt) {
+    var t = String(txt || "");
+    if (/\u0627\u0644\u0645\u0627\u0644\u0643|owner/i.test(t)) return { cls: "full", label: T("Owner", "\u0635\u0627\u062d\u0628 \u0627\u0644\u062d\u0633\u0627\u0628") };
+    if (/\u0628\u0627\u0646\u062a\u0638\u0627\u0631|waiting|pending/i.test(t)) return { cls: "wait", label: T("Waiting for activation", "\u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u0627\u0644\u062a\u0641\u0639\u064a\u0644") };
+    if (/\u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644|mobile/i.test(t)) return { cls: "part", label: T("Supervisor", "\u0645\u0634\u0631\u0641") };
+    if (/\u0623\u062f\u0645\u0646|admin/i.test(t)) return { cls: "full", label: T("Full admin", "\u0623\u062f\u0645\u0646 \u0643\u0627\u0645\u0644") };
+    return { cls: "part", label: T("Supervisor", "\u0645\u0634\u0631\u0641") };
+  }
+
+  function openCount(ph) {
+    try {
+      var w = permRow(ph);
+      var s = w && Array.isArray(w.data.sections) ? w.data.sections.length : 0;
+      var c = w && Array.isArray(w.data.caps) ? w.data.caps.length : 0;
+      var total = PERMK().length + (typeof CAPS === "function" ? CAPS().length : 0);
+      return T("Open: " + (s + c) + " of " + total, "\u0645\u0641\u062a\u0648\u062d " + (s + c) + " \u0645\u0646 " + total);
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function tidy() {
+    var box = document.getElementById("tm");
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll(".row"), function (r) {
+      if (r.getAttribute("data-tidy") === "1") return;
+      var g = r.querySelector(".g");
+      var b = g && g.querySelector("b");
+      if (!g || !b) return;
+      var phone = String(b.textContent || "").trim();
+      var smalls = Array.prototype.slice.call(g.querySelectorAll("small"));
+      var roleEl = null,
+        permEl = null,
+        nameEl = null;
+      smalls.forEach(function (s) {
+        var tx = String(s.textContent || "").trim();
+        if (!tx) return;
+        if (/\u0627\u0644\u0623\u0642\u0633\u0627\u0645|Sections/.test(tx)) permEl = s;
+        else if (/\u0627\u0644\u0645\u0627\u0644\u0643|\u0645\u0634\u0631\u0641|\u0628\u0627\u0646\u062a\u0638\u0627\u0631|Owner|Admin|Supervisor|Waiting/i.test(tx)) roleEl = s;
+        else if (!nameEl) nameEl = s;
+      });
+      var role = roleOf(roleEl ? roleEl.textContent : "");
+      var title = document.createElement("div");
+      title.className = "tmname";
+      title.textContent = nameEl ? String(nameEl.textContent || "").trim() : phone;
+      g.insertBefore(title, g.firstChild);
+      if (nameEl && nameEl.parentNode) nameEl.parentNode.removeChild(nameEl);
+      var sub = document.createElement("div");
+      sub.className = "tmsub";
+      g.insertBefore(sub, b);
+      if (nameEl) {
+        b.className = "tmph";
+        sub.appendChild(b);
+      } else if (b.parentNode) {
+        b.parentNode.removeChild(b);
+      }
+      var chip = document.createElement("span");
+      chip.className = "tmchip " + role.cls;
+      chip.textContent = role.label;
+      sub.appendChild(chip);
+      if (roleEl && roleEl.parentNode) roleEl.parentNode.removeChild(roleEl);
+      if (permEl) {
+        var open = role.cls === "part" ? openCount(phone) : T("Everything", "\u0643\u0644 \u0627\u0644\u0635\u0644\u0627\u062d\u064a\u0627\u062a");
+        permEl.textContent = open;
+        permEl.className = "tmopen";
+      }
+      r.setAttribute("data-tidy", "1");
+    });
+  }
+
+  var obs = new MutationObserver(function () {
+    tidy();
+  });
+  function attach() {
+    var root = document.getElementById("root");
+    if (root && !root.__tmObs) {
+      root.__tmObs = 1;
+      obs.observe(root, { childList: true, subtree: true });
+    }
+    tidy();
+  }
+  document.addEventListener("DOMContentLoaded", attach);
+  setTimeout(attach, 800);
+  setTimeout(attach, 2500);
+  var _r = render;
+  render = function () {
+    var out = _r.apply(this, arguments);
+    setTimeout(tidy, 30);
+    setTimeout(tidy, 300);
+    return out;
+  };
+})();
+
+/* ---------- who am I signed in as, always visible ---------- */
+(function () {
+  if (window.__accIn) return;
+  window.__accIn = 1;
+
+  var st = document.createElement("style");
+  st.textContent =
+    "#erpacct{display:flex;align-items:center;gap:8px;padding:7px 14px;background:#101010;border-bottom:1px solid #262626;font-size:12.5px;color:#b9b9b9;position:sticky;top:0;z-index:60}" +
+    "#erpacct .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}" +
+    "#erpacct .nm{color:#fff;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}" +
+    "#erpacct .rl{font-weight:800;white-space:nowrap}" +
+    "#erpacct .lk{margin-inline-start:auto;color:#8b8b8b;font-size:11.5px;white-space:nowrap}";
+  document.head.appendChild(st);
+
+  function roleInfo() {
+    var r = String((typeof S !== "undefined" && S.rawRole) || "").toLowerCase();
+    if (r === "owner") return { label: T("Owner", "\u0635\u0627\u062d\u0628 \u0627\u0644\u062d\u0633\u0627\u0628"), color: "#c9a24a", full: 1 };
+    if (r === "admin") return { label: T("Full admin", "\u0623\u062f\u0645\u0646 \u0643\u0627\u0645\u0644"), color: "#c9a24a", full: 1 };
+    return { label: T("Supervisor", "\u0645\u0634\u0631\u0641"), color: "#7f7f7f", full: 0 };
+  }
+
+  function ident() {
+    var who = "";
+    try {
+      who = localStorage.getItem("erpwho") || "";
+    } catch (e) {}
+    if (who) return who;
+    var p = "";
+    try {
+      p = String(myPhone() || "");
+    } catch (e) {}
+    if (p) {
+      try {
+        localStorage.setItem("erpwho", p);
+      } catch (e) {}
+      return p;
+    }
+    try {
+      var t = (sess() || {}).access_token || "";
+      var j = JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+      var e2 = String(j.email || "").replace("@farafero.local", "");
+      if (e2) {
+        localStorage.setItem("erpwho", e2);
+        return e2;
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  async function nameOnce() {
+    if (localStorage.getItem("erpname")) return;
+    try {
+      var L = (await RPC("admin_staff_info", {})) || [];
+      var me = (typeof S !== "undefined" && S.me) || "";
+      var hit = L.filter(function (x) {
+        return String(x.id) === String(me);
+      })[0];
+      if (hit && hit.name) localStorage.setItem("erpname", hit.name);
+    } catch (e) {}
+  }
+
+  function paint() {
+    if (typeof S === "undefined" || S.demo) return;
+    var host = document.querySelector(".content");
+    if (!host) return;
+    var bar = document.getElementById("erpacct");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "erpacct";
+      host.insertBefore(bar, host.firstChild);
+    }
+    var r = roleInfo();
+    var nm = localStorage.getItem("erpname") || ident() || T("Signed in", "\u0645\u0633\u062c\u0644 \u062f\u062e\u0648\u0644");
+    bar.innerHTML =
+      '<span class="dot" style="background:' +
+      r.color +
+      '"></span><span class="nm">' +
+      esc(nm) +
+      '</span><span class="rl" style="color:' +
+      r.color +
+      '">' +
+      esc(r.label) +
+      "</span>" +
+      (r.full
+        ? ""
+        : '<span class="lk">' +
+          T("Some actions are locked", "\u0628\u0639\u0636 \u0627\u0644\u0635\u0644\u0627\u062d\u064a\u0627\u062a \u0645\u0642\u0641\u0648\u0644\u0629") +
+          "</span>");
+  }
+
+  var _r = render;
+  render = function () {
+    var out = _r.apply(this, arguments);
+    setTimeout(paint, 20);
+    setTimeout(paint, 300);
+    return out;
+  };
+  setTimeout(function () {
+    nameOnce().then(paint);
+  }, 2500);
+  setTimeout(paint, 1200);
+  setInterval(paint, 5000);
 })();
 
 
