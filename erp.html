@@ -4223,7 +4223,7 @@ function capGet(root) {
     "#root .login{max-width:430px;margin:5vh auto 24px;background:#141414;border:1px solid #2b2b2b;border-radius:20px;padding:26px 22px 22px;box-shadow:0 22px 60px rgba(0,0,0,.55)}" +
     "#root .login .lgmark{width:62px;height:62px;border-radius:50%;background:#c9a24a;color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:27px;margin:0 auto 12px}" +
     "#root .login h2{text-align:center;font-size:20px;margin:0 0 6px;letter-spacing:.3px}" +
-    "#root .login p.lgsub{text-align:center;color:#a9a9a9;font-size:13.5px;line-height:1.6;margin:0 0 18px}" +
+    "#root .login p.lgsub{text-align:center;color:#a9a9a9;font-size:13.5px;line-height:1.6;margin:0 0 18px;padding-bottom:16px;border-bottom:1px solid #2b2b2b}" +
     "#root .login .lgdiv{width:52px;height:2px;background:#2b2b2b;margin:0 auto 18px}" +
     "#root .login .lgnote{background:rgba(200,70,70,.13);border:1px solid #8d3b3b;color:#ff9a9a;border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:700;margin:0 0 14px;line-height:1.6}" +
     "#root .login #go{width:100%;padding:14px 16px;font-size:16px;font-weight:800;border-radius:12px;justify-content:center}" +
@@ -4251,11 +4251,9 @@ function capGet(root) {
       mk.className = "lgmark";
       mk.textContent = String(nm).trim().charAt(0).toUpperCase() || "F";
       box.insertBefore(mk, box.firstChild);
-      var dv = document.createElement("div");
-      dv.className = "lgdiv";
-      if (sub && sub.parentNode === box) box.insertBefore(dv, sub.nextSibling);
-      else box.appendChild(dv);
     }
+    var dv = box.querySelector(".lgdiv");
+    if (dv && dv.parentNode) dv.parentNode.removeChild(dv);
     if (!box.querySelector(".lgnote")) {
       var flag = "";
       try {
