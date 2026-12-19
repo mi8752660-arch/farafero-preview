@@ -3574,6 +3574,73 @@ dayCalc = function () {
   return d;
 };
 
+/* The sidebar is docked beside the content on a wide screen; the hamburger drawer is for
+   phones only. On desktop the hamburger used to still fire and drop a dark scrim over the
+   page with the drawer on top of it. */
+function sbFix() {
+  const side = document.querySelector(".side");
+  const sc = document.querySelector("#scrim");
+  const mn = document.querySelector("#mn");
+  const wide = window.innerWidth >= 900;
+  if (wide) {
+    if (sc) sc.classList.remove("on");
+    if (side) side.classList.remove("open");
+    if (mn) mn.style.display = "none";
+  } else if (mn) mn.style.display = "";
+}
+if (!window._sbFixOn) {
+  window._sbFixOn = 1;
+  document.addEventListener(
+    "click",
+    (e) => {
+      const t = e.target && e.target.closest && e.target.closest("#mn");
+      if (t && window.innerWidth >= 900) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        sbFix();
+      }
+    },
+    true,
+  );
+  window.addEventListener("resize", sbFix);
+}
+sbFix();
+const _render0 = typeof render === "function" ? render : null;
+if (_render0 && !window._sbWrap) {
+  window._sbWrap = 1;
+  render = function () {
+    const r = _render0.apply(this, arguments);
+    try {
+      sbFix();
+    } catch (e) {}
+    return r;
+  };
+}
+
+/* on a phone, tapping a section in the drawer must close the drawer; it used to stay open
+   on top of the page after navigation. */
+if (!window._sbNavOn) {
+  window._sbNavOn = 1;
+  document.addEventListener(
+    "click",
+    (e) => {
+      const it =
+        e.target && e.target.closest && e.target.closest(".side .ni[data-go], .side [data-go]");
+      if (!it) return;
+      const close = () => {
+        const side = document.querySelector(".side");
+        const sc = document.querySelector("#scrim");
+        if (side) side.classList.remove("open");
+        if (sc) sc.classList.remove("on");
+      };
+      close();
+      setTimeout(close, 60);
+    },
+    true,
+  );
+}
+
 
 function tplField(s){
  return `<div class="fg"><label for="s_owat">${T('WhatsApp order message','\u0631\u0633\u0627\u0644\u0629 \u0648\u0627\u062a\u0633\u0627\u0628 \u0627\u0644\u0637\u0644\u0628')}</label><textarea id="s_owat" rows="6" style="min-height:150px;line-height:1.9">${esc(String(s.orderMsgTpl||'').trim()||defOrdMsg())}</textarea><small class="hint">${T('Used by the WhatsApp button on every order. These words are replaced: {customer} {store} {no} {items} {total} {status} {date}','\u0628\u064a\u0633\u062a\u062e\u062f\u0645\u0647\u0627 \u0632\u0631\u0627\u0631 \u0648\u0627\u062a\u0633\u0627\u0628 \u0641\u064a \u0643\u0644 \u0623\u0648\u0631\u062f\u0631. \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u062f\u064a \u0628\u062a\u062a\u0628\u062f\u0644: {customer} {store} {no} {items} {total} {status} {date}')}</small></div>`;
