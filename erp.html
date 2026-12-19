@@ -4421,7 +4421,9 @@ function capGet(root) {
       var sub = document.createElement("div");
       sub.className = "tmsub";
       g.insertBefore(sub, b);
-      if (nameEl) {
+      var idTxt = phone.replace(/@.*$/, "");
+      var roleWord = /^(owner|admin|staff|manager)$/i.test(idTxt);
+      if (nameEl && !roleWord) {
         b.className = "tmph";
         sub.appendChild(b);
       } else if (b.parentNode) {
