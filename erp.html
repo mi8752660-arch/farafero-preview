@@ -529,7 +529,7 @@ function sales(){const q=(filt.q||'').toLowerCase(),st=filt.st||'',vw=S.view||(i
 function inv(){const q=(filt.q||'').toLowerCase(),l=S.P.filter(p=>(!filt.nb||!p.ownBc)&&(!q||(p.name+p.code+' '+(p.barcode||'')).toLowerCase().includes(q))),mv=S.R.stockmove.slice(-8).reverse();
   return `<h2>\u0627\u0644\u0645\u062e\u0632\u0648\u0646</h2><div class="grid kpis"><div class="kpi"><small>\u0639\u062f\u062f \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a</small><b>${fn(S.P.length)}</b></div><div class="kpi"><small>\u0642\u064a\u0645\u0629 \u0627\u0644\u0645\u062e\u0632\u0648\u0646</small><b>${fm(stockVal())}</b></div><div class="kpi"><small>\u0642\u064a\u0645\u0629 \u0627\u0644\u0628\u064a\u0639 \u0627\u0644\u0645\u062a\u0648\u0642\u0639\u0629</small><b>${fm(S.P.reduce((a,p)=>a+p.stock*p.price,0))}</b></div><div class="kpi"><small>\u0646\u0627\u0642\u0635 / \u0645\u0646\u062a\u0647\u064a</small><b class="low">${fn(S.P.filter(p=>p.stock<=S.low).length)}</b></div></div>
   <div class="bar" style="margin-top:12px"><input id="q" placeholder="\u0627\u0628\u062d\u062b \u0628\u0627\u0644\u0627\u0633\u0645 \u0623\u0648 \u0627\u0644\u0643\u0648\u062f" value="${esc(filt.q||'')}"><button class="btn" id="cnt">\u062c\u0631\u062f / \u0631\u0635\u064a\u062f \u0627\u0641\u062a\u062a\u0627\u062d\u064a</button><button class="btn g2" id="nbb" style="${filt.nb?'outline:2px solid var(--gold,#d4af5a)':''}">\u0628\u062f\u0648\u0646 \u0628\u0627\u0631\u0643\u0648\u062f \u062e\u0627\u0635</button></div>
-  <div class="card tw"><table><tr><th>${T('Photo','\u0627\u0644\u0635\u0648\u0631\u0629')}</th><th>\u0627\u0644\u0643\u0648\u062f</th><th>\u0627\u0644\u0628\u0627\u0631\u0643\u0648\u062f</th><th>\u0627\u0644\u0645\u0646\u062a\u062c</th><th>\u0627\u0644\u0643\u0645\u064a\u0629</th><th>\u0627\u0644\u062a\u0643\u0644\u0641\u0629</th><th>\u0627\u0644\u0628\u064a\u0639</th><th>\u0627\u0644\u0647\u0627\u0645\u0634</th><th>${T('Lasts','\u064a\u0643\u0641\u064a')}</th><th></th></tr>${l.map(p=>`<tr><td>${thm(p)}</td><td class="mut">${p.code}</td><td class="mut" dir="ltr">${p.barcode||'-'}</td><td>${esc(p.name)}</td><td class="${p.stock<=S.low?'low':''}">${fn(p.stock)}</td><td>${fm(p.cost)}</td><td>${fm(p.price)}</td><td class="${p.price-p.cost>0?'ok':'bad'}">${p.price?Math.round((p.price-p.cost)/p.price*100):0}%</td><td>${daysLeftTxt(p)}</td><td><button class="btn sm g2" data-lbl="${esc(p.id)}">\u0645\u0644\u0635\u0642</button><button class="btn sm g2" data-adj="${esc(p.id)}">\u062a\u0639\u062f\u064a\u0644</button></td></tr>`).join('')}</table></div>
+  <div class="card tw"><table><tr><th>${T('Photo','\u0627\u0644\u0635\u0648\u0631\u0629')}</th><th>\u0627\u0644\u0643\u0648\u062f</th><th>\u0627\u0644\u0628\u0627\u0631\u0643\u0648\u062f</th><th>\u0627\u0644\u0645\u0646\u062a\u062c</th><th>\u0627\u0644\u0643\u0645\u064a\u0629</th><th>\u0627\u0644\u062a\u0643\u0644\u0641\u0629</th><th>\u0627\u0644\u0628\u064a\u0639</th><th>\u0627\u0644\u0647\u0627\u0645\u0634</th><th>${T('Lasts','\u064a\u0643\u0641\u064a')}</th><th></th></tr>${l.map(p=>`<tr><td>${thm(p)}</td><td class="mut">${p.code}</td><td class="mut" dir="ltr">${p.barcode||'-'}</td><td>${esc(p.name)}</td><td class="${p.stock<=S.low?'low':''}">${fn(p.stock)}</td><td>${fm(p.cost)}</td><td>${fm(p.price)}</td><td class="${p.price-p.cost>0?'ok':'bad'}">${p.price?Math.round((p.price-p.cost)/p.price*100):0}%</td><td>${daysLeftTxt(p)}</td><td><button class="btn sm g2" data-ph="${esc(p.id)}">${T('History','\u0633\u062c\u0644')}</button><button class="btn sm g2" data-lbl="${esc(p.id)}">\u0645\u0644\u0635\u0642</button><button class="btn sm g2" data-adj="${esc(p.id)}">\u062a\u0639\u062f\u064a\u0644</button></td></tr>`).join('')}</table></div>
   <div class="card"><h3>\u0622\u062e\u0631 \u062d\u0631\u0643\u0627\u062a \u0627\u0644\u0645\u062e\u0632\u0648\u0646</h3>${mv.map(r=>`<div class="row"><div class="g"><b>${esc(r.data.name)}</b><small>${esc(pcode(r.data.productId,r.data.name))} \u00b7 ${esc(r.data.reason||'')} \u00b7 ${esc(r.data.date)}</small></div><b class="${r.data.delta>0?'ok':'bad'}">${r.data.delta>0?'+':''}${fn(r.data.delta)}</b></div>`).join('')||'<div class="mut">\u0644\u0627 \u062a\u0648\u062c\u062f \u062d\u0631\u0643\u0627\u062a \u0628\u0639\u062f</div>'}</div>`}
 function adjModal(id){const p=S.P.find(x=>x.id===id);const m=modal(`<div class="mh"><b>${esc(p.name)}</b><button class="x">\u00d7</button></div><small class="mut">${p.code} \u00b7 ${T('Current quantity','\u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u062d\u0627\u0644\u064a\u0629')} ${fn(p.stock)}</small>
   <label>${T('New total quantity (it replaces the current quantity, nothing is added)','\u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u062c\u062f\u064a\u062f\u0629 \u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a\u0629 (\u0628\u062a\u062d\u0644 \u0645\u062d\u0644 \u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u062d\u0627\u0644\u064a\u0629\u060c \u0645\u0634 \u0628\u062a\u062a\u0636\u0627\u0641 \u0639\u0644\u064a\u0647\u0627)')}</label><input id="d" type="number" step="1" min="0" max="100000" inputmode="numeric" value="${p.stock}"><label>${T('Reason','\u0627\u0644\u0633\u0628\u0628')}</label><select id="r"><option value="\u062c\u0631\u062f">${T('Stock count','\u062c\u0631\u062f')}</option><option value="\u062a\u0627\u0644\u0641">${T('Damaged','\u062a\u0627\u0644\u0641')}</option><option value="\u0647\u062f\u064a\u0629 / \u0639\u064a\u0646\u0629">${T('Gift / sample','\u0647\u062f\u064a\u0629 / \u0639\u064a\u0646\u0629')}</option><option value="\u0645\u0631\u062a\u062c\u0639">${T('Return','\u0645\u0631\u062a\u062c\u0639')}</option><option value="\u0623\u062e\u0631\u0649">${T('Other','\u0623\u062e\u0631\u0649')}</option></select>
@@ -1449,7 +1449,7 @@ AFTER.invo=()=>{bind0('#shop',()=>{const m=modal(`<div class="mh"><b>${T('Open s
   $('#sok',m).onclick=()=>run(async()=>{const v=$('#sc',m).value;if(!/^\d+$/.test(v))throw new Error(T('Enter the counted cash','\u0627\u0643\u062a\u0628 \u0627\u0644\u0643\u0627\u0634 \u0627\u0644\u0644\u064a \u0639\u062f\u064a\u062a\u0647'));const c=parseInt(v,10);await Q.upd(sh,Object.assign({},sh.data,{closedAt:nowStr(),counted:c,expected:x.exp,diff:c-x.exp,cashIn:x.i,cashOut:x.u,note:$('#sn',m).value.trim()}));m.remove()},T('Shift closed','\u062a\u0645 \u0642\u0641\u0644 \u0627\u0644\u0648\u0631\u062f\u064a\u0629'))})};
 
 /* ---------- shell ---------- */
-const VIEWS={today:todayv,close,vars,ledg,cnt,pos,alr,cats,aud,dash,sales,invo,prod,inv,buy,ret,tre,acc,cust,hr,promo,rep,revs,team,set:setv};
+const VIEWS={today:todayv,ph:phView,close,vars,ledg,cnt,pos,alr,cats,aud,dash,sales,invo,prod,inv,buy,ret,tre,acc,cust,hr,promo,rep,revs,team,set:setv};
 const parseRoute=()=>{const h=location.hash.replace('#/','').split('?')[0];route=VIEWS[h]&&permOK(h)?h:(S.role==='staff'?(visApps()[0]||[])[0]||'sales':'dash')};
 const go=r=>{const h='#/'+r+(S.demo?'?demo':'');filt={};if(location.hash===h){route=r;render();scrollTo(0,0)}else location.hash=h};
 function gsearch(v){const box=$('#gsr');if(!box)return;v=v.trim().toLowerCase();if(v.length<2){box.classList.remove('on');return}
@@ -2236,7 +2236,7 @@ function todayv() {
         .slice(0, 5)
         .map(
           (p) =>
-            `<div class="row" data-pe="${esc(p.id)}" style="cursor:pointer;padding:7px 0"><div class="g"><b>${esc(p.name)}</b><small>${p.code} \u00b7 ${daysLeftTxt(p)}</small></div><b class="low">${fn(p.stock)}</b></div>`,
+            `<div class="row" data-pe="${esc(p.id)}" style="cursor:pointer;padding:7px 0"><div class="g"><b>${esc(p.name)}</b><small>${p.code} \u00b7 ${daysLeftTxt(p)}</small></div>${phBtn(p.id)}<b class="low" style="margin-inline-start:8px">${fn(p.stock)}</b></div>`,
         )
         .join("")
     : todayEmpty(T("Every product is above the limit", "\u0643\u0644 \u0627\u0644\u0623\u0635\u0646\u0627\u0641 \u0641\u0648\u0642 \u0627\u0644\u062d\u062f"));
@@ -2755,6 +2755,157 @@ render = function () {
     ".hico{vertical-align:-3px;margin-inline-end:7px;color:var(--gold);opacity:.8;flex:none}th .hico{vertical-align:-2px;margin-inline-end:4px;opacity:.6}";
   document.head.appendChild(s);
 })();
+
+/* ---------- 7) product history timeline ---------- */
+
+function phBtn(id) {
+  return `<button class="btn sm g2" data-ph="${esc(id)}" style="flex:none">${T("History", "\u0633\u062c\u0644")}</button>`;
+}
+function phEvents(p) {
+  const ev = [],
+    pid = String(p.id);
+  (S.R.stockmove || []).forEach((r) => {
+    const d = r.data || {};
+    if (String(d.productId) !== pid) return;
+    ev.push({
+      t: String(d.date || r.created_at || "").slice(0, 16).replace("T", " "),
+      delta: N(d.delta),
+      title:
+        d.reason ||
+        T("Stock movement (no reason recorded)", "\u062d\u0631\u0643\u0629 \u0645\u062e\u0632\u0648\u0646 \u0645\u0646 \u063a\u064a\u0631 \u0633\u0628\u0628 \u0645\u0633\u062c\u0651\u0644"),
+      sub: T("Stock record", "\u0633\u062c\u0644 \u0627\u0644\u0645\u062e\u0632\u0648\u0646"),
+    });
+  });
+  (S.R.purchase || []).forEach((r) => {
+    if (r.data.status === "cancelled") return;
+    (r.data.lines || []).forEach((l) => {
+      if (String(l.productId) !== pid) return;
+      ev.push({
+        t: String(r.data.date || "").slice(0, 16).replace("T", " "),
+        delta: N(l.qty),
+        title: T("Purchase receipt", "\u0627\u0633\u062a\u0644\u0627\u0645 \u0645\u0634\u062a\u0631\u064a\u0627\u062a"),
+        sub:
+          (r.data.supplierName || T("supplier not recorded", "\u0627\u0644\u0645\u0648\u0631\u062f \u0645\u0634 \u0645\u0633\u062c\u0651\u0644")) +
+          " \u00b7 " +
+          poLabel(r) +
+          (N(l.cost) ? " \u00b7 " + fm(l.cost) : ""),
+      });
+    });
+  });
+  S.O.filter((o) => !o._inv && o.status !== "\u0645\u0644\u063a\u064a").forEach((o) => {
+    (o.items || []).forEach((l) => {
+      if (String(l.id) !== pid) return;
+      ev.push({
+        t: String(o.createdAt || "").slice(0, 16).replace("T", " "),
+        delta: -N(l.quantity),
+        title: T("Sale", "\u0628\u064a\u0639"),
+        sub:
+          (o.id || T("order number missing", "\u0631\u0642\u0645 \u0627\u0644\u0637\u0644\u0628 \u0645\u0634 \u0645\u0648\u062c\u0648\u062f")) +
+          " \u00b7 " +
+          (o.customerName || ""),
+      });
+    });
+  });
+  (S.R.invoice || [])
+    .filter((r) => r.data.status !== "pending")
+    .forEach((r) => {
+      (r.data.lines || []).forEach((l) => {
+        if (String(l.productId) !== pid) return;
+        ev.push({
+          t: String(r.data.date || "").slice(0, 16).replace("T", " "),
+          delta: -N(l.qty || l.quantity),
+          title: T("Invoice sale", "\u0628\u064a\u0639 \u0628\u0641\u0627\u062a\u0648\u0631\u0629"),
+          sub: (r.data.no || "") + " \u00b7 " + (r.data.customerName || ""),
+        });
+      });
+    });
+  (S.R.ret || []).forEach((r) => {
+    const d = r.data || {};
+    (d.lines || []).forEach((l) => {
+      if (String(l.productId) !== pid) return;
+      const inSide = d.type === "sale";
+      ev.push({
+        t: String(d.date || "").slice(0, 16).replace("T", " "),
+        delta: (inSide ? 1 : -1) * N(l.qty || l.quantity),
+        title: T("Return", "\u0645\u0631\u062a\u062c\u0639"),
+        sub: d.refNo || T("return number missing", "\u0631\u0642\u0645 \u0627\u0644\u0645\u0631\u062a\u062c\u0639 \u0645\u0634 \u0645\u0648\u062c\u0648\u062f"),
+      });
+    });
+  });
+  return ev.sort((a, b) => String(a.t).localeCompare(String(b.t)));
+}
+function phView() {
+  const p = S.P.find((x) => String(x.id) === String(_phId || (filt && filt.ph) || ""));
+  if (!p)
+    return `<h2>${T("Product history", "\u0633\u062c\u0644 \u0627\u0644\u0635\u0646\u0641")}</h2><div class="card"><div class="mut">${T("Pick a product first.", "\u0627\u062e\u062a\u0627\u0631 \u0635\u0646\u0641 \u0627\u0644\u0623\u0648\u0644.")}</div></div>`;
+  const ev = phEvents(p),
+    sum = ev.reduce((a, x) => a + x.delta, 0),
+    opening = N(p.stock) - sum,
+    tin = ev.filter((x) => x.delta > 0).reduce((a, x) => a + x.delta, 0),
+    tout = ev.filter((x) => x.delta < 0).reduce((a, x) => a - x.delta, 0),
+    last = ev.length ? ev[ev.length - 1].t : "";
+  let bal = opening;
+  const rows = [];
+  if (ev.length && opening !== 0)
+    rows.push(
+      `<div class="phr"><div class="phd">\u2014</div><div class="g"><b>${T("Opening balance", "\u0631\u0635\u064a\u062f \u0627\u0641\u062a\u062a\u0627\u062d\u064a")}</b><small>${T("balance before the first recorded movement", "\u0627\u0644\u0631\u0635\u064a\u062f \u0642\u0628\u0644 \u0623\u0648\u0644 \u062d\u0631\u0643\u0629 \u0645\u0633\u062c\u0651\u0644\u0629")}</small></div><b class="${opening < 0 ? "bad" : "mut"}">${fn(opening)}</b><span class="phb">${fn(opening)}</span></div>`,
+    );
+  let curM = "";
+  ev.forEach((x) => {
+    bal += x.delta;
+    const m = String(x.t).slice(0, 7),
+      mTxt = m
+        ? new Date(m + "-01T00:00:00").toLocaleDateString(
+            LANG === "ar" ? "ar-EG" : "en-GB",
+            { month: "long", year: "numeric" },
+          )
+        : T("Date not recorded", "\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0645\u0634 \u0645\u0633\u062c\u0651\u0644");
+    if (m !== curM) {
+      curM = m;
+      rows.push(`<div class="phm">${esc(mTxt)}</div>`);
+    }
+    rows.push(
+      `<div class="phr"><div class="phd">${esc(String(x.t).slice(5) || "\u2014")}</div><div class="g"><b>${esc(x.title)}</b><small>${esc(x.sub || "")}</small></div><b class="${x.delta >= 0 ? "ok" : "bad"}">${x.delta > 0 ? "+" : ""}${fn(x.delta)}</b><span class="phb">${fn(bal)}</span></div>`,
+    );
+  });
+  if (!ev.length)
+    rows.push(
+      `<div class="mut" style="padding:14px 0">${T("No movements recorded for this product yet.", "\u0645\u0641\u064a\u0634 \u062d\u0631\u0643\u0627\u062a \u0645\u0633\u062c\u0651\u0644\u0629 \u0644\u0644\u0635\u0646\u0641 \u062f\u0647 \u0644\u0633\u0647.")}</div>`,
+    );
+  return `<h2>${T("Product history", "\u0633\u062c\u0644 \u0627\u0644\u0635\u0646\u0641")}</h2><p class="sub">${esc(p.name)} \u00b7 ${p.code}</p>
+ <div class="bar"><button class="btn g2" data-go="inv">${T("Back to inventory", "\u0631\u062c\u0648\u0639 \u0644\u0644\u0645\u062e\u0632\u0648\u0646")}</button><button class="btn g2" data-pe="${esc(p.id)}">${T("Edit product", "\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0635\u0646\u0641")}</button></div>
+ <div class="grid kpis" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:12px"><div class="kpi"><small>${T("Current stock", "\u0627\u0644\u0631\u0635\u064a\u062f \u0627\u0644\u062d\u0627\u0644\u064a")}</small><b>${fn(p.stock)}</b></div><div class="kpi"><small>${T("Total in", "\u0625\u062c\u0645\u0627\u0644\u064a \u062f\u0627\u062e\u0644")}</small><b class="ok">${fn(tin)}</b></div><div class="kpi"><small>${T("Total out", "\u0625\u062c\u0645\u0627\u0644\u064a \u062e\u0627\u0631\u062c")}</small><b class="bad">${fn(tout)}</b></div><div class="kpi"><small>${T("Last movement", "\u0622\u062e\u0631 \u062d\u0631\u0643\u0629")}</small><b style="font-size:15px">${esc(last || T("none", "\u0645\u0641\u064a\u0634"))}</b></div></div>
+ <div class="card"><h3>${T("Timeline", "\u0627\u0644\u062d\u0631\u0643\u0629 \u064a\u0648\u0645 \u0628\u064a\u0648\u0645")}</h3><div style="font-size:12px;margin-bottom:8px" class="mut">${T("buy", "\u0634\u0631\u0627\u0621")} ${fm(p.cost)} \u00b7 ${T("sell", "\u0628\u064a\u0639")} ${fm(p.price)} \u00b7 ${T("price changes are not recorded in the system", "\u062a\u063a\u064a\u064a\u0631\u0627\u062a \u0627\u0644\u0633\u0639\u0631 \u0645\u0634 \u0645\u062a\u0633\u062c\u0651\u0644\u0629 \u0641\u064a \u0627\u0644\u0646\u0638\u0627\u0645")}</div><div id="pht">${rows.join("")}</div></div>`;
+}
+var _phId = "";
+function phOpen(id) {
+  _phId = id;
+  const h = "#/ph" + (S.demo ? "?demo" : "");
+  if (location.hash === h) {
+    route = "ph";
+    render();
+    scrollTo(0, 0);
+  } else location.hash = h;
+}
+function phInit() {
+  if (window.__phIn) return;
+  window.__phIn = 1;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-ph]");
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    phOpen(b.dataset.ph);
+  });
+  if (!document.getElementById("phcss")) {
+    const s = document.createElement("style");
+    s.id = "phcss";
+    s.textContent =
+      "#pht .phm{font-size:12px;font-weight:700;color:var(--gold);opacity:.85;padding:10px 2px 4px;border-bottom:1px solid var(--line)}#pht .phr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}#pht .phd{width:82px;flex:none;font-size:11.5px;color:var(--mut);direction:ltr;text-align:start}#pht .g{flex:1;min-width:0}#pht .g b{display:block;font-size:13.5px}#pht .g small{color:var(--mut);font-size:11.5px}#pht .phb{width:54px;flex:none;text-align:end;font-size:12px;color:var(--mut)}";
+    document.head.appendChild(s);
+  }
+}
+phInit();
 
 
 function tplField(s){
