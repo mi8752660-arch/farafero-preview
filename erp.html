@@ -1449,7 +1449,7 @@ AFTER.invo=()=>{bind0('#shop',()=>{const m=modal(`<div class="mh"><b>${T('Open s
   $('#sok',m).onclick=()=>run(async()=>{const v=$('#sc',m).value;if(!/^\d+$/.test(v))throw new Error(T('Enter the counted cash','\u0627\u0643\u062a\u0628 \u0627\u0644\u0643\u0627\u0634 \u0627\u0644\u0644\u064a \u0639\u062f\u064a\u062a\u0647'));const c=parseInt(v,10);await Q.upd(sh,Object.assign({},sh.data,{closedAt:nowStr(),counted:c,expected:x.exp,diff:c-x.exp,cashIn:x.i,cashOut:x.u,note:$('#sn',m).value.trim()}));m.remove()},T('Shift closed','\u062a\u0645 \u0642\u0641\u0644 \u0627\u0644\u0648\u0631\u062f\u064a\u0629'))})};
 
 /* ---------- shell ---------- */
-const VIEWS={today:todayv,ph:phView,close,vars,ledg,cnt,pos,alr,cats,aud,dash,sales,invo,prod,inv,buy,ret,tre,acc,cust,hr,promo,rep,revs,team,set:setv};
+const VIEWS={today:todayv,ph:phView,sup:supView,close,vars,ledg,cnt,pos,alr,cats,aud,dash,sales,invo,prod,inv,buy,ret,tre,acc,cust,hr,promo,rep,revs,team,set:setv};
 const parseRoute=()=>{const h=location.hash.replace('#/','').split('?')[0];route=VIEWS[h]&&permOK(h)?h:(S.role==='staff'?(visApps()[0]||[])[0]||'sales':'dash')};
 const go=r=>{const h='#/'+r+(S.demo?'?demo':'');filt={};if(location.hash===h){route=r;render();scrollTo(0,0)}else location.hash=h};
 function gsearch(v){const box=$('#gsr');if(!box)return;v=v.trim().toLowerCase();if(v.length<2){box.classList.remove('on');return}
@@ -2974,6 +2974,92 @@ function phInit() {
   }
 }
 phInit();
+
+/* ---------- 8) merged screens: tab strips + suppliers screen ---------- */
+
+var TABS = {
+  sales: [
+    ["sales", "\u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a", "Sales"],
+    ["invo", "\u0627\u0644\u0641\u0648\u0627\u062a\u064a\u0631", "Invoices"],
+  ],
+  invo: [
+    ["sales", "\u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a", "Sales"],
+    ["invo", "\u0627\u0644\u0641\u0648\u0627\u062a\u064a\u0631", "Invoices"],
+  ],
+  inv: [
+    ["inv", "\u0627\u0644\u0645\u062e\u0632\u0648\u0646", "Inventory"],
+    ["cnt", "\u0627\u0644\u062c\u0631\u062f", "Stock count"],
+    ["alr", "\u0627\u0644\u062a\u0646\u0628\u064a\u0647\u0627\u062a", "Alerts"],
+  ],
+  cnt: [
+    ["inv", "\u0627\u0644\u0645\u062e\u0632\u0648\u0646", "Inventory"],
+    ["cnt", "\u0627\u0644\u062c\u0631\u062f", "Stock count"],
+    ["alr", "\u0627\u0644\u062a\u0646\u0628\u064a\u0647\u0627\u062a", "Alerts"],
+  ],
+  alr: [
+    ["inv", "\u0627\u0644\u0645\u062e\u0632\u0648\u0646", "Inventory"],
+    ["cnt", "\u0627\u0644\u062c\u0631\u062f", "Stock count"],
+    ["alr", "\u0627\u0644\u062a\u0646\u0628\u064a\u0647\u0627\u062a", "Alerts"],
+  ],
+  buy: [
+    ["buy", "\u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a", "Purchases"],
+    ["sup", "\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646", "Suppliers"],
+  ],
+  sup: [
+    ["buy", "\u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a", "Purchases"],
+    ["sup", "\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646", "Suppliers"],
+  ],
+  acc: [
+    ["acc", "\u0627\u0644\u0645\u062d\u0627\u0633\u0628\u0629", "Accounting"],
+    ["ledg", "\u0627\u0644\u0642\u064a\u0648\u062f", "Journal"],
+  ],
+  ledg: [
+    ["acc", "\u0627\u0644\u0645\u062d\u0627\u0633\u0628\u0629", "Accounting"],
+    ["ledg", "\u0627\u0644\u0642\u064a\u0648\u062f", "Journal"],
+  ],
+};
+function tabStrip(k) {
+  const g = TABS[k || route];
+  if (!g) return "";
+  return `<div class="seg tabs" style="margin-bottom:14px;display:flex;flex-wrap:wrap;gap:6px">${g
+    .map(
+      (t) =>
+        `<span data-go="${t[0]}" class="${(k || route) === t[0] ? "on" : ""}">${T(t[2], t[1])}</span>`,
+    )
+    .join("")}</div>`;
+}
+function supView() {
+  const l = (S.R.supplier || []).slice().sort((a, b) =>
+    String(a.data.name || "").localeCompare(String(b.data.name || "")),
+  );
+  const due = (id) =>
+    (S.R.purchase || [])
+      .filter((r) => r.data.status !== "cancelled" && String(r.data.supplierId) === String(id))
+      .reduce((a, r) => a + poDue(r), 0);
+  return `<h2>${T("Suppliers", "\u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646")}</h2><p class="sub">${T("Everyone you buy from, with what is still owed to them.", "\u0643\u0644 \u0627\u0644\u0644\u064a \u0628\u062a\u0634\u062a\u0631\u064a \u0645\u0646\u0647\u060c \u0648\u0643\u0627\u0645 \u0644\u0633\u0647 \u0639\u0644\u064a\u0647.")}</p>
+ <div class="bar"><button class="btn" id="newsup">${T("+ Supplier", "+ \u0645\u0648\u0631\u062f")}</button></div>
+ <div class="card">${
+   l
+     .map(
+       (s) =>
+         `<div class="row"><div class="g"><b>${esc(s.data.name || "")}</b><small>${esc(s.data.phone || "")}${s.data.note ? " \u00b7 " + esc(s.data.note) : ""}</small></div><div style="text-align:end"><b class="${due(s.id) > 0 ? "bad" : "mut"}">${fm(due(s.id))}</b><br><small class="mut">${T("still owed", "\u0645\u0633\u062a\u062d\u0642")}</small></div><button class="btn sm g2" data-sst="${esc(s.id)}">${T("Statement", "\u0643\u0634\u0641")}</button><button class="btn sm g2" data-es="${esc(s.id)}">${T("Edit", "\u062a\u0639\u062f\u064a\u0644")}</button></div>`,
+     )
+     .join("") ||
+   `<div class="mut">${T("No suppliers yet. Tap \u00ab+ Supplier\u00bb.", "\u0645\u0641\u064a\u0634 \u0645\u0648\u0631\u062f\u064a\u0646 \u0644\u0633\u0647. \u0627\u0636\u063a\u0637 \u00ab+ \u0645\u0648\u0631\u062f\u00bb.")}</div>`
+ }</div>`;
+}
+function mergeInit() {
+  if (window.__mgIn) return;
+  window.__mgIn = 1;
+  ["sales", "invo", "inv", "cnt", "alr", "buy", "acc", "ledg"].forEach((k) => {
+    const f = VIEWS[k];
+    if (typeof f !== "function") return;
+    VIEWS[k] = function () {
+      return tabStrip(k) + f.apply(null, arguments);
+    };
+  });
+}
+mergeInit();
 
 
 function tplField(s){
