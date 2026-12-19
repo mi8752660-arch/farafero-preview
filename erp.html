@@ -3071,6 +3071,37 @@ function mergeInit() {
 }
 mergeInit();
 
+/* ---------- simple mode toggle ---------- */
+(function () {
+  if (window.__smIn) return;
+  window.__smIn = 1;
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-simple]");
+    if (!b) return;
+    e.preventDefault();
+    var on = localStorage.getItem("erpsimple") !== "0";
+    localStorage.setItem("erpsimple", on ? "0" : "1");
+    try {
+      if (!on) {
+        route = "today";
+        location.hash = "#/today" + (S.demo ? "?demo" : "");
+      }
+      render();
+      var side = document.getElementById("side"),
+        scrim = document.getElementById("scrim");
+      if (window.innerWidth < 900 && side) {
+        side.classList.add("open");
+        if (scrim) scrim.classList.add("on");
+      }
+      toast(
+        on
+          ? T("Advanced: every tool is shown", "\u0645\u062a\u0642\u062f\u0645: \u0643\u0644 \u0627\u0644\u0623\u062f\u0648\u0627\u062a \u0638\u0627\u0647\u0631\u0629")
+          : T("Simple mode: the main screens only", "\u0648\u0636\u0639 \u0628\u0633\u064a\u0637: \u0627\u0644\u0634\u0627\u0634\u0627\u062a \u0627\u0644\u0623\u0633\u0627\u0633\u064a\u0629 \u0628\u0633"),
+      );
+    } catch (err) {}
+  });
+})();
+
 
 function tplField(s){
  return `<div class="fg"><label for="s_owat">${T('WhatsApp order message','\u0631\u0633\u0627\u0644\u0629 \u0648\u0627\u062a\u0633\u0627\u0628 \u0627\u0644\u0637\u0644\u0628')}</label><textarea id="s_owat" rows="6" style="min-height:150px;line-height:1.9">${esc(String(s.orderMsgTpl||'').trim()||defOrdMsg())}</textarea><small class="hint">${T('Used by the WhatsApp button on every order. These words are replaced: {customer} {store} {no} {items} {total} {status} {date}','\u0628\u064a\u0633\u062a\u062e\u062f\u0645\u0647\u0627 \u0632\u0631\u0627\u0631 \u0648\u0627\u062a\u0633\u0627\u0628 \u0641\u064a \u0643\u0644 \u0623\u0648\u0631\u062f\u0631. \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u062f\u064a \u0628\u062a\u062a\u0628\u062f\u0644: {customer} {store} {no} {items} {total} {status} {date}')}</small></div>`;
