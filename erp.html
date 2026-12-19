@@ -3187,7 +3187,14 @@ const cntRecs=()=>(S.R.count||[]).slice().sort((a,b)=>String((b.data&&b.data.dat
 const cntLines=r=>(r&&r.data&&r.data.lines)||[];
 const cntDiffs=r=>cntLines(r).filter(x=>N(x.diff)!==0);
 const cntVal=r=>cntDiffs(r).reduce((s,x)=>s+N(x.diff)*N(xp(x.productId).cost),0);
-const cntWho=r=>{const b=r&&r.data&&r.data.by;return b?esc(b):T('not recorded','\u0645\u0634 \u0645\u0633\u062c\u0651\u0644')};
+let _whoMap=null;
+const isUuid=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v||''));
+async function whoLoad(){if(_whoMap)return _whoMap;_whoMap={};try{((await RPC('admin_staff_info',{}))||[]).forEach(x=>{if(x&&x.id)_whoMap[x.id]=String(x.name||x.email||'').trim()})}catch(e){}return _whoMap}
+const whoName=v=>{if(!v)return '';const s=String(v).trim();if(!isUuid(s))return s;return (_whoMap&&_whoMap[s])||''};
+const cntWho=r=>{const d=(r&&r.data)||{};const n=whoName(d.by)||whoName(d.byId);return n?esc(n):T('not recorded','\u0645\u0634 \u0645\u0633\u062c\u0651\u0644')};
+const xnm=x=>{const p=xp(x.productId),alive=!!p.id,nm=String(p.name||x.name||'').trim(),cd=String(p.code||x.code||'').trim();
+ if(nm&&!isUuid(nm))return {cd:isUuid(cd)?'':cd,nm:nm};
+ return {cd:'',nm:alive?T('Unnamed product','\u0635\u0646\u0641 \u0628\u062f\u0648\u0646 \u0627\u0633\u0645'):T('Deleted product','\u0635\u0646\u0641 \u0645\u062d\u0630\u0648\u0641')}};
 const cntWhen=r=>String((r&&r.data&&r.data.date)||(r&&r.created_at)||'').slice(0,16);
 const cntN=r=>{const d=(r&&r.data)||{};return d.counted!=null?N(d.counted):cntLines(r).length};
 function cntTop(){
@@ -3214,7 +3221,7 @@ function cntDetail(id){
  const L=cntLines(r);
  const m=modal(`<div class="mh"><b>${T('Count details','\u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u062c\u0631\u062f')} \u00b7 ${nbs(cntWhen(r))}</b><button class="x">\u00d7</button></div>
  <p class="mut" style="margin:0 0 8px">${cntWho(r)} \u00b7 ${nbs(fn(cntN(r)))} ${T('items','\u0635\u0646\u0641')} \u00b7 ${nbs(fn(cntDiffs(r).length))} ${T('differences','\u0641\u0631\u0642')}</p>
- <div class="tw"><table><tr><th>${T('Item','\u0627\u0644\u0635\u0646\u0641')}</th><th>${T('Expected','\u0627\u0644\u0645\u062a\u0648\u0642\u0639')}</th><th>${T('Counted','\u0627\u0644\u0645\u0639\u062f\u0648\u062f')}</th><th>${T('Difference','\u0627\u0644\u0641\u0631\u0642')}</th></tr>${L.map(x=>{const d=N(x.diff);return `<tr><td>${esc(x.code?x.code+' ':'')}${esc(x.name||'')}</td><td>${nbs(fn(x.system))}</td><td>${nbs(fn(x.counted))}</td><td class="${d>0?'ok':d<0?'bad':'mut'}">${nbs((d>0?'+':'')+fn(d))}</td></tr>`}).join('')}</table></div>`);
+ <div class="tw"><table><tr><th>${T('Item','\u0627\u0644\u0635\u0646\u0641')}</th><th>${T('Expected','\u0627\u0644\u0645\u062a\u0648\u0642\u0639')}</th><th>${T('Counted','\u0627\u0644\u0645\u0639\u062f\u0648\u062f')}</th><th>${T('Difference','\u0627\u0644\u0641\u0631\u0642')}</th></tr>${L.map(x=>{const d=N(x.diff);return `<tr><td>${(()=>{const r2=xnm(x);return (r2.cd?esc(r2.cd)+' ':'')+esc(r2.nm)})()}</td><td>${nbs(fn(x.system))}</td><td>${nbs(fn(x.counted))}</td><td class="${d>0?'ok':d<0?'bad':'mut'}">${nbs((d>0?'+':'')+fn(d))}</td></tr>`}).join('')}</table></div>`);
  return m;
 }
 function cnt2(){
@@ -3236,6 +3243,7 @@ AFTER.cnt=()=>{
  $$('[data-ctab]').forEach(b=>b.onclick=()=>{CNTAB=b.dataset.ctab;render()});
  if(CNTAB==='hist'){$$('[data-cdet]').forEach(b=>b.onclick=()=>cntDetail(b.dataset.cdet));return}
  _afterCnt0();
+ if(!_whoMap)whoLoad().then(()=>{if(route==='cnt')render()});
  const list=$('#clist');if(!list)return;
  $$('.cv',list).forEach(i=>{const h=i.oninput;i.oninput=()=>{h&&h();cntLeft()}});
  cntLeft();
@@ -3247,7 +3255,7 @@ AFTER.cnt=()=>{
   const msg=ch.length?T('Save the count and adjust X items in stock?','\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062c\u0631\u062f \u0648\u062a\u0639\u062f\u064a\u0644 X \u0635\u0646\u0641 \u0641\u064a \u0627\u0644\u0645\u062e\u0632\u0648\u0646\u061f').replace('X',ch.length):T('No differences. Save this count in the history without changing stock?','\u0645\u0641\u064a\u0634 \u0641\u0631\u0648\u0642. \u0623\u0633\u062c\u0651\u0644 \u0627\u0644\u062c\u0631\u062f \u0641\u064a \u0627\u0644\u0633\u062c\u0644 \u0645\u0646 \u063a\u064a\u0631 \u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0645\u062e\u0632\u0648\u0646\u061f');
   if(!confirm(msg))return;
   for(const x of ch)await Q.adjust(x.p.id,x.d,T('Stock count','\u062c\u0631\u062f'));
-  await Q.add('count',{date:nowStr(),by:S.me||'',role:S.role||'',total:S.P.length,counted:all.length,lines:all});
+  await whoLoad();await Q.add('count',{date:nowStr(),by:whoName(S.me)||'',byId:S.me||'',role:S.role||'',total:S.P.length,counted:all.length,lines:all});
   CNTS={};CNTF='';await load();toast(T('Count saved','\u062a\u0645 \u062d\u0641\u0638 \u0627\u0644\u062c\u0631\u062f'));
  },T('Count saved','\u062a\u0645 \u062d\u0641\u0638 \u0627\u0644\u062c\u0631\u062f'));
 };
