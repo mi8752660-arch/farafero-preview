@@ -1381,7 +1381,7 @@ function chatv(){
     </div>
   </div>`;
 }
-AFTER.expv=()=>{bind('#enew','onclick',()=>exModal());['#ef','#et'].forEach(id=>{const el=$(id);if(el)el.onchange=()=>{if(id==='#ef')filt.ef=el.value;else filt.et=el.value;render()}})};
+AFTER.expv=()=>{const nb=document.getElementById('enew');if(nb)nb.onclick=()=>exModal();['ef','et'].forEach(id=>{const el=document.getElementById(id);if(el)el.onchange=()=>{if(id==='ef')filt.ef=el.value;else filt.et=el.value;render()}})};
 AFTER.chat=async()=>{
   const box=$('#chmsgs'),inp=$('#chin'),snd=$('#chsnd');
   if(!box||!inp)return;
